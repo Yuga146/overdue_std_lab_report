@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Klinik Dr. Prevents — Overdue STD Lab Report</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase v10 Compat SDK (reliable global scope for all buttons & mobile WebViews) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --kdp-bg: #0f0f11;
+      --kdp-card: #18181b;
+      --kdp-border: #27272a;
+      --kdp-gold: #eab308;
+      --kdp-gold-light: #facc15;
+      --tbl-navy: #1e3a5f;
+      --tbl-steel: #dbeafe;
+      --tbl-border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--kdp-bg);
+      color: #f4f4f5;
+    }
+
+    /* Crisp Office Table Only */
+    .report-table-wrap {
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .report-banner {
+      background: var(--tbl-navy);
+      color: #ffffff;
+      padding: 18px 16px;
+      text-align: center;
+    }
+    table.std-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13px;
+    }
+    table.std-table th {
+      background: var(--tbl-steel);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--tbl-border);
+      padding: 10px 8px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    table.std-table td {
+      border: 1px solid var(--tbl-border);
+      padding: 6px 8px;
+      vertical-align: middle;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    table.std-table tr.entry-row td {
+      background: #f8fafc;
+      padding: 8px 6px;
+    }
+
+    .cell-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+    }
+    .cell-input:focus {
+      border-color: var(--tbl-navy);
+      box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
+    }
+
+    /* Zero-Grey Custom Picker Buttons inside table */
+    .picker-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .picker-btn:hover {
+      border-color: var(--tbl-navy);
+      background: #f0f6ff;
+    }
+
+    /* Inline cell edit styling */
+    .inline-edit {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #0f172a;
+      font-size: 12.5px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      outline: none;
+    }
+    .inline-edit:focus {
+      background: #eff6ff;
+      box-shadow: inset 0 0 0 1px var(--tbl-navy);
+    }
+
+    /* Custom Scrollbar */
+    .scroll-x::-webkit-scrollbar { height: 8px; }
+    .scroll-x::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+    .scroll-x::-webkit-scrollbar-thumb { background: #eab308; border-radius: 4px; }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    /* Print / PDF Styles */
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .report-table-wrap {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 0 !important;
+      }
+      .scroll-x { overflow: visible !important; }
+      table.std-table { min-width: 100% !important; font-size: 11px !important; }
+      .report-banner {
+        background: #1e3a5f !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      table.std-table th {
+        background: #dbeafe !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5">
+  <div class="max-w-7xl mx-auto space-y-4">
+
+    <!-- Black & Gold Header Chrome -->
+    <header class="no-print bg-[#18181b] border border-[#27272a] rounded-2xl p-4 shadow-xl space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-yellow-400 to-yellow-600 text-black font-black text-sm flex items-center justify-center shadow">
+            KDP
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-white leading-tight">
+              Klinik Dr. Prevents — Master Portal
+            </h1>
+            <p class="text-xs text-zinc-400">
+              Night Shift 24-Hour Overdue STD Lab Report (CCR Add-On)
+            </p>
+          </div>
+        </div>
+
+        <div id="syncStatusPill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-950/70 text-amber-300 border border-amber-700/60">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>Connecting Firebase...</span>
+        </div>
+      </div>
+
+      <!-- Management & Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button id="btnManageBranches" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
+          <span>🏢</span><span>Manage Branches</span>
+        </button>
+        <button id="btnManageTests" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
+          <span>🧪</span><span>Manage Tests</span>
+        </button>
+        <button id="btnOpenHistory" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
+          <span>🕒</span><span>History</span>
+          <span id="historyCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-yellow-400 text-black">0</span>
+        </button>
+        <button id="btnShiftRollover" type="button" class="px-3 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold inline-flex items-center gap-1.5 shadow">
+          <span>🔄</span><span>New Shift Rollover</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Filters & Export Toolbar (Black & Gold) -->
+    <section class="no-print bg-[#18181b] border border-[#27272a] rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnFilterBranch" type="button" class="px-3 py-2 rounded-xl bg-black border border-zinc-700 hover:border-yellow-500 text-xs font-semibold text-zinc-100 inline-flex items-center gap-2">
+          <span id="filterBranchLabel">All Branches</span>
+          <span class="text-yellow-400 text-[10px]">▼</span>
+        </button>
+        <button id="btnFilterStatus" type="button" class="px-3 py-2 rounded-xl bg-black border border-zinc-700 hover:border-yellow-500 text-xs font-semibold text-zinc-100 inline-flex items-center gap-2">
+          <span id="filterStatusLabel">All Statuses</span>
+          <span class="text-yellow-400 text-[10px]">▼</span>
+        </button>
+        <button id="btnResetFilters" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white">
+          Reset
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnCopyWhatsApp" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <span>💬</span><span>Copy WhatsApp</span>
+        </button>
+        <button id="btnExportCSV" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <span>⬇</span><span>Export CSV</span>
+        </button>
+        <button id="btnDownloadPNG" type="button" class="px-3.5 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold inline-flex items-center gap-1.5 shadow">
+          <span>🖼</span><span>Download PNG</span>
+        </button>
+        <button id="btnPrintPDF" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-yellow-500/60 text-yellow-300 text-xs font-bold inline-flex items-center gap-1.5">
+          <span>🖨</span><span>Print / PDF</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Crisp Navy & Steel Blue Report Table Card -->
+    <main class="report-table-wrap">
+      <!-- Navy Banner with Blank Default Date & Time -->
+      <div class="report-banner">
+        <div id="reportDateBanner" class="text-xl sm:text-2xl font-extrabold tracking-wide cursor-pointer hover:opacity-90">
+          Select the date and time
+        </div>
+        <button id="btnOpenDateModal" type="button" class="no-print mt-2.5 px-3.5 py-1.5 rounded-lg border border-blue-200/50 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+          <span>📅</span><span>Change Date</span>
+        </button>
+      </div>
+
+      <!-- Horizontal Scrollable Table -->
+      <div class="scroll-x overflow-x-auto">
+        <table class="std-table" id="stdReportTable">
+          <thead>
+            <tr>
+              <th style="width: 115px;">BRANCH</th>
+              <th style="width: 190px;">NAME</th>
+              <th style="width: 135px;">ID NUMBER</th>
+              <th style="width: 165px;">TEST</th>
+              <th style="width: 150px;">STATUS</th>
+              <th style="width: 120px;">TEST DATE</th>
+              <th style="width: 160px;">PANTAI RECEIVED</th>
+              <th class="no-print" style="width: 72px;">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+          <tfoot class="no-print">
+            <tr class="entry-row">
+              <td>
+                <div class="flex items-center gap-1">
+                  <button id="entryBranchBtn" type="button" class="picker-btn flex-1">
+                    <span id="entryBranchLabel">-- Select --</span>
+                    <span class="text-slate-500 text-[10px]">▼</span>
+                  </button>
+                  <button id="btnQuickAddBranch" type="button" title="Add Branch" class="w-7 h-7 rounded-md bg-[#1e3a5f] hover:bg-[#162d4b] text-white font-bold text-sm flex items-center justify-center shrink-0">+</button>
+                </div>
+              </td>
+              <td>
+                <input id="entryName" type="text" class="cell-input" placeholder="Patient full name..." />
+              </td>
+              <td>
+                <input id="entryIdNum" type="text" class="cell-input" placeholder="IC / Passport..." />
+              </td>
+              <td>
+                <div class="flex items-center gap-1">
+                  <button id="entryTestBtn" type="button" class="picker-btn flex-1">
+                    <span id="entryTestLabel">-- Select --</span>
+                    <span class="text-slate-500 text-[10px]">▼</span>
+                  </button>
+                  <button id="btnQuickAddTest" type="button" title="Add Test Code" class="w-7 h-7 rounded-md bg-[#1e3a5f] hover:bg-[#162d4b] text-white font-bold text-sm flex items-center justify-center shrink-0">+</button>
+                </div>
+              </td>
+              <td>
+                <button id="entryStatusBtn" type="button" class="picker-btn">
+                  <span id="entryStatusLabel">-- Select --</span>
+                  <span class="text-slate-500 text-[10px]">▼</span>
+                </button>
+              </td>
+              <td>
+                <input id="entryTestDate" type="date" class="cell-input" />
+              </td>
+              <td>
+                <input id="entryPantai" type="text" class="cell-input" placeholder="Paste text..." />
+              </td>
+              <td class="text-center">
+                <button id="btnAddRow" type="button" class="w-full py-1.5 px-2 rounded-md bg-[#1e3a5f] hover:bg-[#162d4b] text-white font-bold text-xs">
+                  Add
+                </button>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl bg-black border border-yellow-500 text-yellow-300 text-xs font-bold shadow-2xl hidden"></div>
+
+  <!-- ==================== MODALS (ZERO GREY — BLACK & GOLD) ==================== -->
+
+  <!-- 1. Custom Picker Modal (Replaces ALL native grey dropdowns) -->
+  <div id="pickerModal" class="modal-backdrop">
+    <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+        <h3 id="pickerModalTitle" class="text-sm font-bold text-yellow-400">Select Option</h3>
+        <button id="pickerModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div id="pickerModalList" class="max-h-72 overflow-y-auto p-2 space-y-1 bg-[#111113]"></div>
+    </div>
+  </div>
+
+  <!-- 2. Report Date & Time Modal -->
+  <div id="dateModal" class="modal-backdrop">
+    <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-yellow-400">Set Report Date &amp; Time</h3>
+        <button id="dateModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Report Date</label>
+          <input id="modalDateInput" type="date" class="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-sm focus:border-yellow-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Shift Time</label>
+          <input id="modalTimeInput" type="text" placeholder="e.g. 7AM, 8AM, 7PM" class="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-sm focus:border-yellow-400 outline-none" />
+          <div class="flex gap-2 mt-2">
+            <button type="button" data-time="7AM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">7AM</button>
+            <button type="button" data-time="8AM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">8AM</button>
+            <button type="button" data-time="7PM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">7PM</button>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button id="btnClearDate" type="button" class="flex-1 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-semibold text-zinc-300 hover:text-white">Clear</button>
+          <button id="btnSaveDate" type="button" class="flex-1 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Save Date &amp; Time</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Manage Branches Modal -->
+  <div id="branchModal" class="modal-backdrop">
+    <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-yellow-400">Manage Branches</h3>
+        <button id="branchModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex gap-2">
+          <input id="newBranchInput" type="text" placeholder="e.g. MK, Puchong..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-xs focus:border-yellow-400 outline-none uppercase" />
+          <button id="btnAddBranchModal" type="button" class="px-4 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Add</button>
+        </div>
+        <div id="branchListContainer" class="max-h-60 overflow-y-auto space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Manage Test Codes Modal -->
+  <div id="testModal" class="modal-backdrop">
+    <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-yellow-400">Manage Test Codes</h3>
+        <button id="testModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex gap-2">
+          <input id="newTestInput" type="text" placeholder="e.g. HIV, VDRL, HPV..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-xs focus:border-yellow-400 outline-none uppercase" />
+          <button id="btnAddTestModal" type="button" class="px-4 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Add</button>
+        </div>
+        <div id="testListContainer" class="max-h-60 overflow-y-auto space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Report History Modal -->
+  <div id="historyModal" class="modal-backdrop">
+    <div class="w-full max-w-lg bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-yellow-400">Saved Report History (Firebase)</h3>
+        <button id="historyModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="historyListContainer" class="max-h-80 overflow-y-auto space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      // 1. Firebase Configuration (std-lab-report)
+      const firebaseConfig = {
+        apiKey: "AIzaSyBONnJNgZsgvLLMLJsnmF1T6WvRV0BQNSw",
+        authDomain: "std-lab-report.firebaseapp.com",
+        projectId: "std-lab-report",
+        storageBucket: "std-lab-report.firebasestorage.app",
+        messagingSenderId: "262632603007",
+        appId: "1:262632603007:web:d62a2c006a236ffa776e4a",
+        measurementId: "G-6HYVLNQYDS"
+      };
+
+      const DEFAULT_BRANCHES = ["SD", "KP", "ST", "JI", "DJ", "PJOT", "SS15", "BPP", "KK", "TPN"];
+      const DEFAULT_TESTS = ["STD", "HIV", "VDRL", "HBsAg", "HCV", "CHLAMYDIA", "GONORRHEA", "HSV 1/2", "RPR"];
+      const STATUS_OPTIONS = ["Courier", "Lab Admission", "Partially Approved"];
+
+      // State (100% synced from Firebase Firestore — zero localStorage)
+      let db = null;
+      let branches = [...DEFAULT_BRANCHES];
+      let tests = [...DEFAULT_TESTS];
+      let rows = [];
+      let historyItems = [];
+      let reportDate = ""; // Strictly blank until staff sets it
+      let reportTime = ""; // Strictly blank until staff sets it
+
+      let filterBranch = "";
+      let filterStatus = "";
+
+      let entryState = {
+        branch: "",
+        test: "",
+        status: ""
+      };
+
+      // Toast helper
+      function showToast(msg, isError = false) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl border " +
+          (isError ? "bg-red-950 border-red-500 text-red-200" : "bg-black border-yellow-500 text-yellow-300");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      }
+
+      // Sync badge helper
+      function setSyncStatus(mode, text) {
+        const pill = document.getElementById("syncStatusPill");
+        if (mode === "live") {
+          pill.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-700/60";
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${text}</span>`;
+        } else {
+          pill.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-red-950/70 text-red-300 border border-red-700/60";
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span><span>${text}</span>`;
+        }
+      }
+
+      // Initialize Firebase & Real-Time Listeners
+      function initFirebase() {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+
+          // 1. Settings (branches, tests, reportDate, reportTime)
+          db.collection("std_lab_settings").doc("config").onSnapshot((doc) => {
+            setSyncStatus("live", "Firebase Live Sync");
+            if (doc.exists) {
+              const data = doc.data() || {};
+              if (Array.isArray(data.branches) && data.branches.length > 0) branches = data.branches;
+              if (Array.isArray(data.tests) && data.tests.length > 0) tests = data.tests;
+              reportDate = typeof data.reportDate === "string" ? data.reportDate : "";
+              reportTime = typeof data.reportTime === "string" ? data.reportTime : "";
+            }
+            updateDateBanner();
+            renderBranchManager();
+            renderTestManager();
+            renderTable();
+          }, (err) => {
+            console.error("Settings sync error:", err);
+            setSyncStatus("error", "Sync Error");
+          });
+
+          // 2. Active Report Rows
+          db.collection("std_lab_reports").orderBy("createdAt", "asc").onSnapshot((snap) => {
+            rows = [];
+            snap.forEach((doc) => rows.push({ id: doc.id, ...doc.data() }));
+            renderTable();
+          }, (err) => {
+            console.error("Reports sync error:", err);
+            showToast("Failed to sync report rows.", true);
+          });
+
+          // 3. Report History Archive
+          db.collection("std_lab_history").orderBy("savedAt", "desc").onSnapshot((snap) => {
+            historyItems = [];
+            snap.forEach((doc) => historyItems.push({ id: doc.id, ...doc.data() }));
+            document.getElementById("historyCountBadge").textContent = historyItems.length;
+            renderHistoryList();
+          }, (err) => {
+            console.error("History sync error:", err);
+          });
+        } catch (err) {
+          console.error("Firebase init failed:", err);
+          setSyncStatus("error", "Firebase Init Failed");
+        }
+      }
+
+      // Format YYYY-MM-DD to DD/MM/YYYY
+      function formatDateDMY(iso) {
+        if (!iso) return "";
+        const parts = iso.split("-");
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function getBannerText() {
+        if (!reportDate || !reportTime) return "Select the date and time";
+        return `${formatDateDMY(reportDate)} @ ${reportTime}`;
+      }
+
+      function updateDateBanner() {
+        const banner = document.getElementById("reportDateBanner");
+        banner.textContent = getBannerText();
+        banner.classList.toggle("opacity-80", !reportDate || !reportTime);
+      }
+
+      // Mandatory Date & Time Gate before exporting
+      function requireDateAndTime() {
+        if (!reportDate || !reportTime) {
+          alert("⚠️ Reminder: Please select the Report Date and Time before exporting.");
+          openDateModal();
+          return false;
+        }
+        return true;
+      }
+
+      // Save settings helper
+      async function saveSettings(partial) {
+        if (!db) return showToast("Database not connected.", true);
+        try {
+          await db.collection("std_lab_settings").doc("config").set(partial, { merge: true });
+        } catch (err) {
+          console.error("Save settings failed:", err);
+          showToast("Failed to sync to Firebase.", true);
+        }
+      }
+
+      // Save snapshot to History collection on every export
+      async function saveToHistory(actionName) {
+        if (!db) return;
+        const activeRows = getFilteredRows();
+        const uniquePatients = new Set(activeRows.map(r => `${r.branch}|${(r.name || "").trim().toUpperCase()}|${(r.idNumber || "").trim().toUpperCase()}`)).size;
+        try {
+          await db.collection("std_lab_history").add({
+            reportDate,
+            reportTime,
+            bannerText: getBannerText(),
+            actionName,
+            rowCount: activeRows.length,
+            patientCount: uniquePatients,
+            rows: activeRows.map(r => ({
+              branch: r.branch || "",
+              name: r.name || "",
+              idNumber: r.idNumber || "",
+              test: r.test || "",
+              status: r.status || "",
+              testDate: r.testDate || "",
+              pantaiReceived: r.pantaiReceived || ""
+            })),
+            savedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            savedAtClient: new Date().toLocaleString()
+          });
+          showToast(`Saved to History (${actionName})`);
+        } catch (err) {
+          console.error("Save history failed:", err);
+          showToast("History rule blocked write. Check Firestore Rules.", true);
+        }
+      }
+
+      async function handleExportWithHistory(actionName, exportFn) {
+        if (!requireDateAndTime()) return;
+        await saveToHistory(actionName);
+        exportFn();
+      }
+
+      // Filter & Grouping (Silent vertical merge for Branch + Name + ID)
+      function getFilteredRows() {
+        return rows.filter(r => {
+          if (filterBranch && r.branch !== filterBranch) return false;
+          if (filterStatus && r.status !== filterStatus) return false;
+          return true;
+        });
+      }
+
+      function computeGroups(list) {
+        const sorted = [...list].sort((a, b) => {
+          const ka = `${a.branch || ""}|${(a.name || "").toUpperCase()}|${(a.idNumber || "").toUpperCase()}`;
+          const kb = `${b.branch || ""}|${(b.name || "").toUpperCase()}|${(b.idNumber || "").toUpperCase()}`;
+          return ka.localeCompare(kb);
+        });
+        const groups = [];
+        sorted.forEach((row) => {
+          const key = `${row.branch || ""}|${(row.name || "").toUpperCase()}|${(row.idNumber || "").toUpperCase()}`;
+          const last = groups[groups.length - 1];
+          if (last && last.key === key) {
+            last.items.push(row);
+          } else {
+            groups.push({ key, items: [row] });
+          }
+        });
+        return groups;
+      }
+
+      // Render Table
+      function renderTable() {
+        const tbody = document.getElementById("reportTableBody");
+        tbody.innerHTML = "";
+        const groups = computeGroups(getFilteredRows());
+
+        groups.forEach((group) => {
+          const span = group.items.length;
+          group.items.forEach((row, idx) => {
+            const tr = document.createElement("tr");
+
+            if (idx === 0) {
+              // Branch cell (merged)
+              const tdB = document.createElement("td");
+              tdB.rowSpan = span;
+              tdB.className = "font-bold text-center";
+              const btnB = document.createElement("button");
+              btnB.type = "button";
+              btnB.className = "picker-btn font-bold justify-center";
+              btnB.textContent = row.branch || "-- Select --";
+              btnB.onclick = () => openPicker("Select Branch", branches, row.branch, async (val) => {
+                for (const item of group.items) await updateRow(item.id, { branch: val });
+              });
+              tdB.appendChild(btnB);
+              tr.appendChild(tdB);
+
+              // Name cell (merged)
+              const tdN = document.createElement("td");
+              tdN.rowSpan = span;
+              const inpN = document.createElement("input");
+              inpN.className = "inline-edit font-semibold uppercase";
+              inpN.value = row.name || "";
+              inpN.onchange = async () => {
+                for (const item of group.items) await updateRow(item.id, { name: inpN.value.trim().toUpperCase() });
+              };
+              tdN.appendChild(inpN);
+              tr.appendChild(tdN);
+
+              // ID Number cell (merged)
+              const tdI = document.createElement("td");
+              tdI.rowSpan = span;
+              const inpI = document.createElement("input");
+              inpI.className = "inline-edit text-center";
+              inpI.value = row.idNumber || "";
+              inpI.onchange = async () => {
+                for (const item of group.items) await updateRow(item.id, { idNumber: inpI.value.trim().toUpperCase() });
+              };
+              tdI.appendChild(inpI);
+              tr.appendChild(tdI);
+            }
+
+            // Test cell
+            const tdT = document.createElement("td");
+            const btnT = document.createElement("button");
+            btnT.type = "button";
+            btnT.className = "picker-btn";
+            btnT.innerHTML = `<span>${row.test || "-- Select --"}</span><span class="text-slate-400 text-[10px]">▼</span>`;
+            btnT.onclick = () => openPicker("Select Test Code", tests, row.test, (val) => updateRow(row.id, { test: val }));
+            tdT.appendChild(btnT);
+            tr.appendChild(tdT);
+
+            // Status cell
+            const tdS = document.createElement("td");
+            const btnS = document.createElement("button");
+            btnS.type = "button";
+            btnS.className = "picker-btn";
+            btnS.innerHTML = `<span>${row.status || "-- Select --"}</span><span class="text-slate-400 text-[10px]">▼</span>`;
+            btnS.onclick = () => openPicker("Select Status", STATUS_OPTIONS, row.status, (val) => updateRow(row.id, { status: val }));
+            tdS.appendChild(btnS);
+            tr.appendChild(tdS);
+
+            // Test Date cell
+            const tdD = document.createElement("td");
+            const inpD = document.createElement("input");
+            inpD.type = "date";
+            inpD.className = "inline-edit text-center";
+            inpD.value = row.testDate || "";
+            inpD.onchange = () => updateRow(row.id, { testDate: inpD.value });
+            tdD.appendChild(inpD);
+            tr.appendChild(tdD);
+
+            // Pantai Received (plain text paste field)
+            const tdP = document.createElement("td");
+            const inpP = document.createElement("input");
+            inpP.type = "text";
+            inpP.className = "inline-edit";
+            inpP.placeholder = "Paste text...";
+            inpP.value = row.pantaiReceived || "";
+            inpP.onchange = () => updateRow(row.id, { pantaiReceived: inpP.value });
+            tdP.appendChild(inpP);
+            tr.appendChild(tdP);
+
+            // Delete Action
+            const tdA = document.createElement("td");
+            tdA.className = "no-print text-center";
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold";
+            delBtn.textContent = "✕";
+            delBtn.onclick = () => deleteRow(row.id);
+            tdA.appendChild(delBtn);
+            tr.appendChild(tdA);
+
+            tbody.appendChild(tr);
+          });
+        });
+      }
+
+      async function updateRow(id, data) {
+        if (!db) return;
+        try {
+          await db.collection("std_lab_reports").doc(id).update(data);
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to update row.", true);
+        }
+      }
+
+      async function deleteRow(id) {
+        if (!db) return;
+        try {
+          await db.collection("std_lab_reports").doc(id).delete();
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to delete row.", true);
+        }
+      }
+
+      async function addEntryRow() {
+        const name = document.getElementById("entryName").value.trim().toUpperCase();
+        const idNumber = document.getElementById("entryIdNum").value.trim().toUpperCase();
+        const testDate = document.getElementById("entryTestDate").value;
+        const pantaiReceived = document.getElementById("entryPantai").value;
+
+        if (!entryState.branch) return showToast("Please select a Branch.", true);
+        if (!name) return showToast("Please enter Patient Name.", true);
+        if (!entryState.test) return showToast("Please select a Test Code.", true);
+        if (!entryState.status) return showToast("Please select a Status.", true);
+
+        try {
+          await db.collection("std_lab_reports").add({
+            branch: entryState.branch,
+            name,
+            idNumber,
+            test: entryState.test,
+            status: entryState.status,
+            testDate,
+            pantaiReceived,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          // Reset entry row completely blank
+          entryState = { branch: "", test: "", status: "" };
+          document.getElementById("entryBranchLabel").textContent = "-- Select --";
+          document.getElementById("entryTestLabel").textContent = "-- Select --";
+          document.getElementById("entryStatusLabel").textContent = "-- Select --";
+          document.getElementById("entryName").value = "";
+          document.getElementById("entryIdNum").value = "";
+          document.getElementById("entryTestDate").value = "";
+          document.getElementById("entryPantai").value = "";
+          showToast("Row added & synced!");
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to add row.", true);
+        }
+      }
+
+      // Custom Zero-Grey Picker Modal
+      function openPicker(title, options, currentVal, onSelect, includeAllLabel = null) {
+        document.getElementById("pickerModalTitle").textContent = title;
+        const list = document.getElementById("pickerModalList");
+        list.innerHTML = "";
+
+        if (includeAllLabel) {
+          const allBtn = document.createElement("button");
+          allBtn.type = "button";
+          const active = !currentVal;
+          allBtn.className = "w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between border " +
+            (active ? "bg-yellow-500 text-black border-yellow-400" : "bg-black text-zinc-200 border-zinc-800 hover:border-yellow-500/60");
+          allBtn.innerHTML = `<span>${includeAllLabel}</span>${active ? "<span>✓</span>" : ""}`;
+          allBtn.onclick = () => { onSelect(""); closeModal("pickerModal"); };
+          list.appendChild(allBtn);
+        }
+
+        options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const active = currentVal === opt;
+          btn.className = "w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between border " +
+            (active ? "bg-yellow-500 text-black border-yellow-400" : "bg-black text-zinc-200 border-zinc-800 hover:border-yellow-500/60");
+          btn.innerHTML = `<span>${opt}</span>${active ? "<span>✓</span>" : ""}`;
+          btn.onclick = () => { onSelect(opt); closeModal("pickerModal"); };
+          list.appendChild(btn);
+        });
+
+        openModal("pickerModal");
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add("open"); }
+      function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+      function openDateModal() {
+        document.getElementById("modalDateInput").value = reportDate || "";
+        document.getElementById("modalTimeInput").value = reportTime || "";
+        openModal("dateModal");
+      }
+
+      // Render Manage Branches List
+      function renderBranchManager() {
+        const container = document.getElementById("branchListContainer");
+        container.innerHTML = "";
+        branches.forEach((b) => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-black border border-zinc-800";
+          row.innerHTML = `<span class="text-xs font-bold text-white">${b}</span>`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "text-xs font-bold text-red-400 hover:text-red-300";
+          del.textContent = "Remove";
+          del.onclick = async () => {
+            branches = branches.filter(x => x !== b);
+            await saveSettings({ branches });
+            showToast(`Removed ${b} & synced!`);
+          };
+          row.appendChild(del);
+          container.appendChild(row);
+        });
+      }
+
+      // Render Manage Tests List
+      function renderTestManager() {
+        const container = document.getElementById("testListContainer");
+        container.innerHTML = "";
+        tests.forEach((t) => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-black border border-zinc-800";
+          row.innerHTML = `<span class="text-xs font-bold text-white">${t}</span>`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "text-xs font-bold text-red-400 hover:text-red-300";
+          del.textContent = "Remove";
+          del.onclick = async () => {
+            tests = tests.filter(x => x !== t);
+            await saveSettings({ tests });
+            showToast(`Removed ${t} & synced!`);
+          };
+          row.appendChild(del);
+          container.appendChild(row);
+        });
+      }
+
+      // Render History Modal List
+      function renderHistoryList() {
+        const container = document.getElementById("historyListContainer");
+        container.innerHTML = "";
+        if (historyItems.length === 0) {
+          container.innerHTML = `<div class="text-center py-6 text-xs text-zinc-400">No exported reports saved yet.</div>`;
+          return;
+        }
+        historyItems.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "p-3 rounded-xl bg-black border border-zinc-800 flex flex-wrap items-center justify-between gap-2";
+          card.innerHTML = `
+            <div>
+              <div class="text-xs font-bold text-yellow-400">${item.bannerText || "Report Snapshot"}</div>
+              <div class="text-[11px] text-zinc-400">${item.actionName || "Export"} • ${item.rowCount || 0} row(s) / ${item.patientCount || 0} patient(s)</div>
+              <div class="text-[10px] text-zinc-500">${item.savedAtClient || ""}</div>
+            </div>
+          `;
+          const actions = document.createElement("div");
+          actions.className = "flex gap-1.5";
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white";
+          loadBtn.textContent = "Load";
+          loadBtn.onclick = async () => {
+            if (!confirm("Load this snapshot into the active table?")) return;
+            await clearAllActiveRows();
+            if (Array.isArray(item.rows)) {
+              for (const r of item.rows) {
+                await db.collection("std_lab_reports").add({
+                  ...r,
+                  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+              }
+            }
+            reportDate = item.reportDate || "";
+            reportTime = item.reportTime || "";
+            await saveSettings({ reportDate, reportTime });
+            closeModal("historyModal");
+            showToast("Snapshot loaded!");
+          };
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-900 text-xs font-bold text-red-300";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = async () => {
+            await db.collection("std_lab_history").doc(item.id).delete();
+            showToast("Deleted from history.");
+          };
+          actions.appendChild(loadBtn);
+          actions.appendChild(delBtn);
+          card.appendChild(actions);
+          container.appendChild(card);
+        });
+      }
+
+      async function clearAllActiveRows() {
+        const snap = await db.collection("std_lab_reports").get();
+        const batch = db.batch();
+        snap.forEach((doc) => batch.delete(doc.ref));
+        await batch.commit();
+      }
+
+      // ==================== EXPORT FUNCTIONS ====================
+
+      function copyWhatsAppReport() {
+        const list = getFilteredRows();
+        let text = `*OVERDUE STD LAB REPORT*\n*${getBannerText()}*\n\n`;
+        const groups = computeGroups(list);
+        if (groups.length === 0) {
+          text += "No overdue cases logged.";
+        } else {
+          groups.forEach((g, i) => {
+            const first = g.items[0];
+            text += `${i + 1}. *[${first.branch}] ${first.name}* (${first.idNumber || "-"})\n`;
+            g.items.forEach(item => {
+              text += `   • ${item.test} | ${item.status} | Date: ${formatDateDMY(item.testDate) || "-"} | Pantai: ${item.pantaiReceived || "-"}\n`;
+            });
+            text += "\n";
+          });
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("WhatsApp report copied!"));
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("WhatsApp report copied!");
+        }
+      }
+
+      function exportCSVReport() {
+        const list = getFilteredRows();
+        const headers = ["BRANCH", "NAME", "ID NUMBER", "TEST", "STATUS", "TEST DATE", "PANTAI RECEIVED"];
+        const csvRows = [headers.join(",")];
+        list.forEach(r => {
+          const vals = [r.branch, r.name, r.idNumber, r.test, r.status, formatDateDMY(r.testDate), r.pantaiReceived]
+            .map(v => `"${String(v || "").replace(/"/g, '""')}"`);
+          csvRows.push(vals.join(","));
+        });
+        const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `STD_Lab_Report_${reportDate || "report"}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function downloadPNGReport() {
+        const groups = computeGroups(getFilteredRows());
+        const cols = [
+          { label: "BRANCH", w: 100 },
+          { label: "NAME", w: 230 },
+          { label: "ID NUMBER", w: 145 },
+          { label: "TEST", w: 150 },
+          { label: "STATUS", w: 165 },
+          { label: "TEST DATE", w: 120 },
+          { label: "PANTAI RECEIVED", w: 180 }
+        ];
+        const totalW = cols.reduce((s, c) => s + c.w, 0);
+        const bannerH = 64;
+        const headerH = 40;
+        const rowH = 38;
+        const totalRows = Math.max(1, groups.reduce((s, g) => s + g.items.length, 0));
+        const totalH = bannerH + headerH + totalRows * rowH;
+
+        const canvas = document.createElement("canvas");
+        const scale = 2;
+        canvas.width = totalW * scale;
+        canvas.height = totalH * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        // Background
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, totalW, totalH);
+
+        // Navy Banner
+        ctx.fillStyle = "#1e3a5f";
+        ctx.fillRect(0, 0, totalW, bannerH);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 22px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(getBannerText(), totalW / 2, bannerH / 2);
+
+        // Steel Blue Header
+        let x = 0;
+        cols.forEach(c => {
+          ctx.fillStyle = "#dbeafe";
+          ctx.fillRect(x, bannerH, c.w, headerH);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.strokeRect(x, bannerH, c.w, headerH);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 12px Arial";
+          ctx.fillText(c.label, x + c.w / 2, bannerH + headerH / 2);
+          x += c.w;
+        });
+
+        // Body rows with silent vertical merge
+        let y = bannerH + headerH;
+        if (groups.length === 0) {
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.strokeRect(0, y, totalW, rowH);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "13px Arial";
+          ctx.fillText("No overdue cases recorded.", totalW / 2, y + rowH / 2);
+        } else {
+          groups.forEach(g => {
+            const gH = g.items.length * rowH;
+            const first = g.items[0];
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 12px Arial";
+
+            // Merged Branch
+            ctx.strokeRect(0, y, cols[0].w, gH);
+            ctx.fillText(first.branch || "", cols[0].w / 2, y + gH / 2);
+
+            // Merged Name
+            ctx.strokeRect(cols[0].w, y, cols[1].w, gH);
+            ctx.textAlign = "left";
+            ctx.fillText(first.name || "", cols[0].w + 10, y + gH / 2);
+
+            // Merged ID
+            ctx.strokeRect(cols[0].w + cols[1].w, y, cols[2].w, gH);
+            ctx.textAlign = "center";
+            ctx.font = "12px Arial";
+            ctx.fillText(first.idNumber || "", cols[0].w + cols[1].w + cols[2].w / 2, y + gH / 2);
+
+            g.items.forEach((item, idx) => {
+              const ry = y + idx * rowH;
+              const vals = [item.test || "", item.status || "", formatDateDMY(item.testDate) || "", item.pantaiReceived || ""];
+              let rx = cols[0].w + cols[1].w + cols[2].w;
+              vals.forEach((val, vIdx) => {
+                const cw = cols[3 + vIdx].w;
+                ctx.strokeRect(rx, ry, cw, rowH);
+                ctx.textAlign = vIdx === 3 ? "left" : "center";
+                ctx.fillText(val, vIdx === 3 ? rx + 8 : rx + cw / 2, ry + rowH / 2);
+                rx += cw;
+              });
+            });
+            y += gH;
+          });
+        }
+
+        const link = document.createElement("a");
+        link.download = `STD_Lab_Report_${reportDate || "report"}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+
+      function printPDFReport() {
+        try {
+          window.print();
+        } catch (err) {
+          const w = window.open("", "_blank");
+          if (w) {
+            w.document.write(`<html><head><title>${getBannerText()}</title></head><body>${document.querySelector(".report-table-wrap").outerHTML}</body></html>`);
+            w.document.close();
+            w.print();
+          } else {
+            showToast("Print blocked by viewer. Use browser menu → Print.", true);
+          }
+        }
+      }
+
+      // ==================== BIND ALL EVENTS ====================
+      document.addEventListener("DOMContentLoaded", () => {
+        initFirebase();
+
+        // Date Modal
+        document.getElementById("reportDateBanner").onclick = openDateModal;
+        document.getElementById("btnOpenDateModal").onclick = openDateModal;
+        document.getElementById("dateModalClose").onclick = () => closeModal("dateModal");
+        document.querySelectorAll(".time-preset").forEach(btn => {
+          btn.onclick = () => { document.getElementById("modalTimeInput").value = btn.dataset.time; };
+        });
+        document.getElementById("btnClearDate").onclick = async () => {
+          reportDate = "";
+          reportTime = "";
+          await saveSettings({ reportDate: "", reportTime: "" });
+          closeModal("dateModal");
+          showToast("Date & Time cleared.");
+        };
+        document.getElementById("btnSaveDate").onclick = async () => {
+          const d = document.getElementById("modalDateInput").value;
+          const t = document.getElementById("modalTimeInput").value.trim().toUpperCase();
+          if (!d || !t) return showToast("Please fill both date and time.", true);
+          reportDate = d;
+          reportTime = t;
+          await saveSettings({ reportDate: d, reportTime: t });
+          closeModal("dateModal");
+          showToast("Date & Time saved to Firebase!");
+        };
+
+        // Picker close
+        document.getElementById("pickerModalClose").onclick = () => closeModal("pickerModal");
+
+        // Header modals
+        document.getElementById("btnManageBranches").onclick = () => openModal("branchModal");
+        document.getElementById("branchModalClose").onclick = () => closeModal("branchModal");
+        document.getElementById("btnManageTests").onclick = () => openModal("testModal");
+        document.getElementById("testModalClose").onclick = () => closeModal("testModal");
+        document.getElementById("btnOpenHistory").onclick = () => openModal("historyModal");
+        document.getElementById("historyModalClose").onclick = () => closeModal("historyModal");
+
+        // Quick + buttons in table
+        document.getElementById("btnQuickAddBranch").onclick = () => openModal("branchModal");
+        document.getElementById("btnQuickAddTest").onclick = () => openModal("testModal");
+
+        // Add Branch
+        document.getElementById("btnAddBranchModal").onclick = async () => {
+          const val = document.getElementById("newBranchInput").value.trim().toUpperCase();
+          if (!val) return;
+          if (!branches.includes(val)) {
+            branches.push(val);
+            await saveSettings({ branches });
+            showToast(`Branch ${val} added & synced!`);
+          }
+          document.getElementById("newBranchInput").value = "";
+        };
+
+        // Add Test Code
+        document.getElementById("btnAddTestModal").onclick = async () => {
+          const val = document.getElementById("newTestInput").value.trim().toUpperCase();
+          if (!val) return;
+          if (!tests.includes(val)) {
+            tests.push(val);
+            await saveSettings({ tests });
+            showToast(`Test ${val} added & synced!`);
+          }
+          document.getElementById("newTestInput").value = "";
+        };
+
+        // Entry row pickers
+        document.getElementById("entryBranchBtn").onclick = () => {
+          openPicker("Select Branch", branches, entryState.branch, (val) => {
+            entryState.branch = val;
+            document.getElementById("entryBranchLabel").textContent = val;
+          });
+        };
+        document.getElementById("entryTestBtn").onclick = () => {
+          openPicker("Select Test Code", tests, entryState.test, (val) => {
+            entryState.test = val;
+            document.getElementById("entryTestLabel").textContent = val;
+          });
+        };
+        document.getElementById("entryStatusBtn").onclick = () => {
+          openPicker("Select Status", STATUS_OPTIONS, entryState.status, (val) => {
+            entryState.status = val;
+            document.getElementById("entryStatusLabel").textContent = val;
+          });
+        };
+        document.getElementById("btnAddRow").onclick = addEntryRow;
+
+        // Filter pickers
+        document.getElementById("btnFilterBranch").onclick = () => {
+          openPicker("Filter Branch", branches, filterBranch, (val) => {
+            filterBranch = val;
+            document.getElementById("filterBranchLabel").textContent = val || "All Branches";
+            renderTable();
+          }, "All Branches");
+        };
+        document.getElementById("btnFilterStatus").onclick = () => {
+          openPicker("Filter Status", STATUS_OPTIONS, filterStatus, (val) => {
+            filterStatus = val;
+            document.getElementById("filterStatusLabel").textContent = val || "All Statuses";
+            renderTable();
+          }, "All Statuses");
+        };
+        document.getElementById("btnResetFilters").onclick = () => {
+          filterBranch = "";
+          filterStatus = "";
+          document.getElementById("filterBranchLabel").textContent = "All Branches";
+          document.getElementById("filterStatusLabel").textContent = "All Statuses";
+          renderTable();
+        };
+
+        // New Shift Rollover
+        document.getElementById("btnShiftRollover").onclick = async () => {
+          if (!confirm("Start a new shift? This archives the current report (if any), clears all rows, and resets Date & Time to blank.")) return;
+          if (rows.length > 0) await saveToHistory("Shift Rollover");
+          await clearAllActiveRows();
+          reportDate = "";
+          reportTime = "";
+          await saveSettings({ reportDate: "", reportTime: "" });
+          showToast("New shift ready!");
+        };
+
+        // All 4 Export Buttons (Require Date/Time + Auto-Save Directly to History)
+        document.getElementById("btnCopyWhatsApp").onclick = () => handleExportWithHistory("WhatsApp Copy", copyWhatsAppReport);
+        document.getElementById("btnExportCSV").onclick = () => handleExportWithHistory("CSV Export", exportCSVReport);
+        document.getElementById("btnDownloadPNG").onclick = () => handleExportWithHistory("PNG Download", downloadPNGReport);
+        document.getElementById("btnPrintPDF").onclick = () => handleExportWithHistory("Print / PDF", printPDFReport);
+
+        // Close modals on backdrop click
+        document.querySelectorAll(".modal-backdrop").forEach(bd => {
+          bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
