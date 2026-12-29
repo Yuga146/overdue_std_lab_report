@@ -325,7 +325,7 @@
   <!-- ==================== MODALS (100% BLACK & GOLD — ZERO GREY) ==================== -->
 
   <!-- 1. Custom Picker Modal -->
-  <div id="pickerModal" class="modal-backdrop">
+  <div id="pickerModal" class="modal-backdrop" style="z-index: 60;">
     <div class="w-full max-w-sm bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
         <h3 id="pickerModalTitle" class="text-sm font-bold text-yellow-400">Select Option</h3>
@@ -335,8 +335,8 @@
     </div>
   </div>
 
-  <!-- 2. Direct One-Tap Black & Gold Calendar Modal (Zero Grey) -->
-  <div id="directCalendarModal" class="modal-backdrop">
+  <!-- 2. Direct One-Tap Black & Gold Calendar Modal (z-index: 70 so it ALWAYS appears in front) -->
+  <div id="directCalendarModal" class="modal-backdrop" style="z-index: 70;">
     <div class="w-full max-w-xs bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
         <h3 id="calModalTitle" class="text-sm font-bold text-yellow-400">Select Date (DD/MM/YYYY)</h3>
@@ -347,7 +347,7 @@
   </div>
 
   <!-- 3. Report Date & Time Modal -->
-  <div id="dateModal" class="modal-backdrop">
+  <div id="dateModal" class="modal-backdrop" style="z-index: 50;">
     <div class="w-full max-w-sm bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
         <h3 class="text-sm font-bold text-yellow-400">Set Report Date &amp; Time</h3>
@@ -635,7 +635,6 @@
         });
       }
 
-      // Sort by Branch -> Patient Name -> ID Number, then compute separate Branch & Patient rowSpans
       function getSortedWithSpans(list) {
         const sorted = [...list].sort((a, b) => {
           const ba = (a.branch || "").localeCompare(b.branch || "");
@@ -743,25 +742,32 @@
         `;
         body.innerHTML = html;
 
-        document.getElementById("calPrevBtn").onclick = () => {
+        document.getElementById("calPrevBtn").onclick = (e) => {
+          e.stopPropagation();
           calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
           renderDirectCalendar(selectedIso);
         };
-        document.getElementById("calNextBtn").onclick = () => {
+        document.getElementById("calNextBtn").onclick = (e) => {
+          e.stopPropagation();
           calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
           renderDirectCalendar(selectedIso);
         };
         document.querySelectorAll(".cal-day-btn").forEach(btn => {
-          btn.onclick = () => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
             if (activeCalCallback) activeCalCallback(btn.dataset.iso);
             closeModal("directCalendarModal");
           };
         });
-        document.getElementById("calClearBtn").onclick = () => {
+        document.getElementById("calClearBtn").onclick = (e) => {
+          e.stopPropagation();
           if (activeCalCallback) activeCalCallback("");
           closeModal("directCalendarModal");
         };
-        document.getElementById("calCloseBtn").onclick = () => closeModal("directCalendarModal");
+        document.getElementById("calCloseBtn").onclick = (e) => {
+          e.stopPropagation();
+          closeModal("directCalendarModal");
+        };
       }
 
       function renderTable() {
@@ -772,7 +778,6 @@
         sorted.forEach((row, idx) => {
           const tr = document.createElement("tr");
 
-          // 1. BRANCH (merged for all rows with same branch)
           if (branchSpans[idx] > 0) {
             const span = branchSpans[idx];
             const tdB = document.createElement("td");
@@ -791,7 +796,6 @@
             tr.appendChild(tdB);
           }
 
-          // 2. NAME & ID NUMBER (merged for matching patient)
           if (patientSpans[idx] > 0) {
             const pSpan = patientSpans[idx];
 
@@ -822,7 +826,6 @@
             tr.appendChild(tdI);
           }
 
-          // 3. TEST
           const tdT = document.createElement("td");
           const btnT = document.createElement("button");
           btnT.type = "button";
@@ -832,7 +835,6 @@
           tdT.appendChild(btnT);
           tr.appendChild(tdT);
 
-          // 4. STATUS (Purple / Pink / Amber-Yellow restored)
           const st = getStatusStyle(row.status);
           const tdS = document.createElement("td");
           tdS.style.backgroundColor = st.bg;
@@ -847,7 +849,6 @@
           tdS.appendChild(btnS);
           tr.appendChild(tdS);
 
-          // 5. TEST DATE
           const tdD = document.createElement("td");
           const btnD = document.createElement("button");
           btnD.type = "button";
@@ -857,7 +858,6 @@
           tdD.appendChild(btnD);
           tr.appendChild(tdD);
 
-          // 6. PANTAI RECEIVED
           const tdP = document.createElement("td");
           const inpP = document.createElement("input");
           inpP.type = "text";
@@ -868,7 +868,6 @@
           tdP.appendChild(inpP);
           tr.appendChild(tdP);
 
-          // 7. DELETE ACTION
           const tdA = document.createElement("td");
           tdA.className = "no-print text-center";
           const delBtn = document.createElement("button");
@@ -1199,7 +1198,6 @@
           sorted.forEach((item, idx) => {
             const ry = startY + idx * rowH;
 
-            // Merged Branch cell
             if (branchSpans[idx] > 0) {
               const bH = branchSpans[idx] * rowH;
               ctx.fillStyle = "#ffffff";
@@ -1212,7 +1210,6 @@
               ctx.fillText(item.branch || "", cols[0].w / 2, ry + bH / 2);
             }
 
-            // Merged Patient Name & ID cells
             if (patientSpans[idx] > 0) {
               const pH = patientSpans[idx] * rowH;
               ctx.fillStyle = "#ffffff";
@@ -1233,7 +1230,6 @@
               ctx.fillText(item.idNumber || "", cols[0].w + cols[1].w + cols[2].w / 2, ry + pH / 2);
             }
 
-            // Remaining row cells with Status color fill
             const vals = [item.test || "", item.status || "", formatDateDMY(item.testDate) || "", item.pantaiReceived || ""];
             const st = getStatusStyle(item.status);
             let rx = cols[0].w + cols[1].w + cols[2].w;
@@ -1279,7 +1275,8 @@
         document.getElementById("reportDateBanner").onclick = openDateModal;
         document.getElementById("btnOpenDateModal").onclick = openDateModal;
         document.getElementById("dateModalClose").onclick = () => closeModal("dateModal");
-        document.getElementById("modalReportDateBtn").onclick = () => {
+        document.getElementById("modalReportDateBtn").onclick = (e) => {
+          e.stopPropagation();
           openDirectCalendar(pendingReportDate, (iso) => {
             pendingReportDate = iso;
             document.getElementById("modalReportDateLabel").textContent = iso ? formatDateDMY(iso) : "Select Date";
@@ -1306,7 +1303,10 @@
           showToast("Date & Time saved to Firebase!");
         };
 
-        document.getElementById("calModalClose").onclick = () => closeModal("directCalendarModal");
+        document.getElementById("calModalClose").onclick = (e) => {
+          e.stopPropagation();
+          closeModal("directCalendarModal");
+        };
         document.getElementById("pickerModalClose").onclick = () => closeModal("pickerModal");
         document.getElementById("btnManageBranches").onclick = () => openModal("branchModal");
         document.getElementById("branchModalClose").onclick = () => closeModal("branchModal");
@@ -1422,7 +1422,9 @@
         document.getElementById("btnPrintPDF").onclick = () => handleExportWithHistory("Print / PDF", printPDFReport);
 
         document.querySelectorAll(".modal-backdrop").forEach(bd => {
-          bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+          bd.addEventListener("click", (e) => {
+            if (e.target === bd) bd.classList.remove("open");
+          });
         });
       });
     })();
