@@ -106,7 +106,7 @@
     }
     .picker-btn:hover {
       border-color: var(--tbl-navy);
-      background: #f0f6ff;
+      opacity: 0.95;
     }
 
     .inline-edit {
@@ -265,7 +265,7 @@
               <th style="width: 195px;">NAME</th>
               <th style="width: 140px;">ID NUMBER</th>
               <th style="width: 190px;">TEST</th>
-              <th style="width: 155px;">STATUS</th>
+              <th style="width: 165px;">STATUS</th>
               <th style="width: 130px;">TEST DATE</th>
               <th style="width: 165px;">PANTAI RECEIVED</th>
               <th class="no-print" style="width: 70px;">ACTION</th>
@@ -449,6 +449,19 @@
       ];
       const STATUS_OPTIONS = ["Courier", "Lab Admission", "Partially Approved"];
 
+      function getStatusStyle(status) {
+        if (status === "Courier") {
+          return { bg: "#fef9c3", text: "#854d0e", border: "#facc15" }; // Amber / Yellow
+        }
+        if (status === "Lab Admission") {
+          return { bg: "#f3e8ff", text: "#6b21a8", border: "#c084fc" }; // Purple
+        }
+        if (status === "Partially Approved") {
+          return { bg: "#fce7f3", text: "#9d174d", border: "#f472b6" }; // Pink
+        }
+        return { bg: "#ffffff", text: "#0f172a", border: "#cbd5e1" };
+      }
+
       let db = null;
       let branches = [...DEFAULT_BRANCHES];
       let tests = [...DEFAULT_TESTS];
@@ -468,7 +481,6 @@
         testDate: ""
       };
 
-      // Calendar state
       let calYear = new Date().getFullYear();
       let calMonth = new Date().getMonth();
       let activeCalCallback = null;
@@ -498,7 +510,6 @@
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
 
-          // Settings (branches, tests, reportDate, reportTime)
           db.collection("std_lab_settings").doc("config").onSnapshot((doc) => {
             setSyncStatus("live", "Firebase Live Sync");
             if (doc.exists) {
@@ -517,7 +528,6 @@
             setSyncStatus("error", "Sync Error");
           });
 
-          // Active Rows
           db.collection("std_lab_reports").orderBy("createdAt", "asc").onSnapshot((snap) => {
             rows = [];
             snap.forEach((doc) => rows.push({ id: doc.id, ...doc.data() }));
@@ -527,7 +537,6 @@
             showToast("Failed to sync report rows.", true);
           });
 
-          // History Archive
           db.collection("std_lab_history").orderBy("savedAt", "desc").onSnapshot((snap) => {
             historyItems = [];
             snap.forEach((doc) => historyItems.push({ id: doc.id, ...doc.data() }));
@@ -542,7 +551,6 @@
         }
       }
 
-      // Format YYYY-MM-DD -> DD/MM/YYYY
       function formatDateDMY(iso) {
         if (!iso) return "";
         const parts = iso.split("-");
@@ -627,26 +635,42 @@
         });
       }
 
-      function computeGroups(list) {
+      // Sort by Branch -> Patient Name -> ID Number, then compute separate Branch & Patient rowSpans
+      function getSortedWithSpans(list) {
         const sorted = [...list].sort((a, b) => {
-          const ka = `${a.branch || ""}|${(a.name || "").toUpperCase()}|${(a.idNumber || "").toUpperCase()}`;
-          const kb = `${b.branch || ""}|${(b.name || "").toUpperCase()}|${(b.idNumber || "").toUpperCase()}`;
+          const ba = (a.branch || "").localeCompare(b.branch || "");
+          if (ba !== 0) return ba;
+          const ka = `${(a.name || "").toUpperCase()}|${(a.idNumber || "").toUpperCase()}`;
+          const kb = `${(b.name || "").toUpperCase()}|${(b.idNumber || "").toUpperCase()}`;
           return ka.localeCompare(kb);
         });
-        const groups = [];
-        sorted.forEach((row) => {
-          const key = `${row.branch || ""}|${(row.name || "").toUpperCase()}|${(row.idNumber || "").toUpperCase()}`;
-          const last = groups[groups.length - 1];
-          if (last && last.key === key) {
-            last.items.push(row);
-          } else {
-            groups.push({ key, items: [row] });
-          }
-        });
-        return groups;
+
+        const branchSpans = new Array(sorted.length).fill(0);
+        const patientSpans = new Array(sorted.length).fill(0);
+
+        let i = 0;
+        while (i < sorted.length) {
+          let j = i + 1;
+          while (j < sorted.length && (sorted[j].branch || "") === (sorted[i].branch || "")) j++;
+          branchSpans[i] = j - i;
+          i = j;
+        }
+
+        i = 0;
+        while (i < sorted.length) {
+          const key = `${sorted[i].branch || ""}|${(sorted[i].name || "").toUpperCase()}|${(sorted[i].idNumber || "").toUpperCase()}`;
+          let j = i + 1;
+          while (
+            j < sorted.length &&
+            `${sorted[j].branch || ""}|${(sorted[j].name || "").toUpperCase()}|${(sorted[j].idNumber || "").toUpperCase()}` === key
+          ) j++;
+          patientSpans[i] = j - i;
+          i = j;
+        }
+
+        return { sorted, branchSpans, patientSpans };
       }
 
-      // Sub-selection for ST 11 (URINE OR SWAB)
       function selectTestWithSubOption(currentVal, onDone) {
         openPicker("Select Test Code", tests, currentVal, (val) => {
           if (val === "ST 11 (URINE OR SWAB)") {
@@ -661,7 +685,6 @@
         });
       }
 
-      // One-Tap Zero-Grey Black & Gold Calendar
       function openDirectCalendar(currentIso, onPick, title = "Select Date (DD/MM/YYYY)") {
         document.getElementById("calModalTitle").textContent = title;
         if (currentIso && /^\d{4}-\d{2}-\d{2}$/.test(currentIso)) {
@@ -744,104 +767,119 @@
       function renderTable() {
         const tbody = document.getElementById("reportTableBody");
         tbody.innerHTML = "";
-        const groups = computeGroups(getFilteredRows());
+        const { sorted, branchSpans, patientSpans } = getSortedWithSpans(getFilteredRows());
 
-        groups.forEach((group) => {
-          const span = group.items.length;
-          group.items.forEach((row, idx) => {
-            const tr = document.createElement("tr");
+        sorted.forEach((row, idx) => {
+          const tr = document.createElement("tr");
 
-            if (idx === 0) {
-              const tdB = document.createElement("td");
-              tdB.rowSpan = span;
-              tdB.className = "font-bold text-center";
-              const btnB = document.createElement("button");
-              btnB.type = "button";
-              btnB.className = "picker-btn font-bold justify-center";
-              btnB.textContent = row.branch || "-- Select --";
-              btnB.onclick = () => openPicker("Select Branch", branches, row.branch, async (val) => {
-                for (const item of group.items) await updateRow(item.id, { branch: val });
-              });
-              tdB.appendChild(btnB);
-              tr.appendChild(tdB);
+          // 1. BRANCH (merged for all rows with same branch)
+          if (branchSpans[idx] > 0) {
+            const span = branchSpans[idx];
+            const tdB = document.createElement("td");
+            tdB.rowSpan = span;
+            tdB.className = "font-bold text-center";
+            const btnB = document.createElement("button");
+            btnB.type = "button";
+            btnB.className = "picker-btn font-bold justify-center";
+            btnB.textContent = row.branch || "-- Select --";
+            btnB.onclick = () => openPicker("Select Branch", branches, row.branch, async (val) => {
+              for (let k = idx; k < idx + span; k++) {
+                await updateRow(sorted[k].id, { branch: val });
+              }
+            });
+            tdB.appendChild(btnB);
+            tr.appendChild(tdB);
+          }
 
-              const tdN = document.createElement("td");
-              tdN.rowSpan = span;
-              const inpN = document.createElement("input");
-              inpN.className = "inline-edit font-semibold uppercase";
-              inpN.value = row.name || "";
-              inpN.onchange = async () => {
-                for (const item of group.items) await updateRow(item.id, { name: inpN.value.trim().toUpperCase() });
-              };
-              tdN.appendChild(inpN);
-              tr.appendChild(tdN);
+          // 2. NAME & ID NUMBER (merged for matching patient)
+          if (patientSpans[idx] > 0) {
+            const pSpan = patientSpans[idx];
 
-              const tdI = document.createElement("td");
-              tdI.rowSpan = span;
-              const inpI = document.createElement("input");
-              inpI.className = "inline-edit text-center";
-              inpI.value = row.idNumber || "";
-              inpI.onchange = async () => {
-                for (const item of group.items) await updateRow(item.id, { idNumber: inpI.value.trim().toUpperCase() });
-              };
-              tdI.appendChild(inpI);
-              tr.appendChild(tdI);
-            }
+            const tdN = document.createElement("td");
+            tdN.rowSpan = pSpan;
+            const inpN = document.createElement("input");
+            inpN.className = "inline-edit font-semibold uppercase";
+            inpN.value = row.name || "";
+            inpN.onchange = async () => {
+              for (let k = idx; k < idx + pSpan; k++) {
+                await updateRow(sorted[k].id, { name: inpN.value.trim().toUpperCase() });
+              }
+            };
+            tdN.appendChild(inpN);
+            tr.appendChild(tdN);
 
-            // Test cell with ST 11 (URINE OR SWAB) sub-picker
-            const tdT = document.createElement("td");
-            const btnT = document.createElement("button");
-            btnT.type = "button";
-            btnT.className = "picker-btn";
-            btnT.innerHTML = `<span>${row.test || "-- Select --"}</span><span class="text-slate-400 text-[10px]">▼</span>`;
-            btnT.onclick = () => selectTestWithSubOption(row.test, (val) => updateRow(row.id, { test: val }));
-            tdT.appendChild(btnT);
-            tr.appendChild(tdT);
+            const tdI = document.createElement("td");
+            tdI.rowSpan = pSpan;
+            const inpI = document.createElement("input");
+            inpI.className = "inline-edit text-center";
+            inpI.value = row.idNumber || "";
+            inpI.onchange = async () => {
+              for (let k = idx; k < idx + pSpan; k++) {
+                await updateRow(sorted[k].id, { idNumber: inpI.value.trim().toUpperCase() });
+              }
+            };
+            tdI.appendChild(inpI);
+            tr.appendChild(tdI);
+          }
 
-            // Status cell
-            const tdS = document.createElement("td");
-            const btnS = document.createElement("button");
-            btnS.type = "button";
-            btnS.className = "picker-btn";
-            btnS.innerHTML = `<span>${row.status || "-- Select --"}</span><span class="text-slate-400 text-[10px]">▼</span>`;
-            btnS.onclick = () => openPicker("Select Status", STATUS_OPTIONS, row.status, (val) => updateRow(row.id, { status: val }));
-            tdS.appendChild(btnS);
-            tr.appendChild(tdS);
+          // 3. TEST
+          const tdT = document.createElement("td");
+          const btnT = document.createElement("button");
+          btnT.type = "button";
+          btnT.className = "picker-btn";
+          btnT.innerHTML = `<span>${row.test || "-- Select --"}</span><span class="text-slate-400 text-[10px]">▼</span>`;
+          btnT.onclick = () => selectTestWithSubOption(row.test, (val) => updateRow(row.id, { test: val }));
+          tdT.appendChild(btnT);
+          tr.appendChild(tdT);
 
-            // Test Date cell (1-tap Direct Black & Gold Calendar, DD/MM/YYYY)
-            const tdD = document.createElement("td");
-            const btnD = document.createElement("button");
-            btnD.type = "button";
-            btnD.className = "picker-btn justify-center";
-            btnD.innerHTML = `<span>${row.testDate ? formatDateDMY(row.testDate) : "dd/mm/yyyy"}</span><span class="text-slate-400 text-[11px]">📅</span>`;
-            btnD.onclick = () => openDirectCalendar(row.testDate, (iso) => updateRow(row.id, { testDate: iso }), "Select Test Date");
-            tdD.appendChild(btnD);
-            tr.appendChild(tdD);
+          // 4. STATUS (Purple / Pink / Amber-Yellow restored)
+          const st = getStatusStyle(row.status);
+          const tdS = document.createElement("td");
+          tdS.style.backgroundColor = st.bg;
+          const btnS = document.createElement("button");
+          btnS.type = "button";
+          btnS.className = "picker-btn font-bold";
+          btnS.style.backgroundColor = st.bg;
+          btnS.style.color = st.text;
+          btnS.style.borderColor = st.border;
+          btnS.innerHTML = `<span>${row.status || "-- Select --"}</span><span style="color:${st.text}; font-size:10px;">▼</span>`;
+          btnS.onclick = () => openPicker("Select Status", STATUS_OPTIONS, row.status, (val) => updateRow(row.id, { status: val }));
+          tdS.appendChild(btnS);
+          tr.appendChild(tdS);
 
-            // Pantai Received
-            const tdP = document.createElement("td");
-            const inpP = document.createElement("input");
-            inpP.type = "text";
-            inpP.className = "inline-edit";
-            inpP.placeholder = "Paste text...";
-            inpP.value = row.pantaiReceived || "";
-            inpP.onchange = () => updateRow(row.id, { pantaiReceived: inpP.value });
-            tdP.appendChild(inpP);
-            tr.appendChild(tdP);
+          // 5. TEST DATE
+          const tdD = document.createElement("td");
+          const btnD = document.createElement("button");
+          btnD.type = "button";
+          btnD.className = "picker-btn justify-center";
+          btnD.innerHTML = `<span>${row.testDate ? formatDateDMY(row.testDate) : "dd/mm/yyyy"}</span><span class="text-slate-400 text-[11px]">📅</span>`;
+          btnD.onclick = () => openDirectCalendar(row.testDate, (iso) => updateRow(row.id, { testDate: iso }), "Select Test Date");
+          tdD.appendChild(btnD);
+          tr.appendChild(tdD);
 
-            // Delete Action
-            const tdA = document.createElement("td");
-            tdA.className = "no-print text-center";
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold";
-            delBtn.textContent = "✕";
-            delBtn.onclick = () => deleteRow(row.id);
-            tdA.appendChild(delBtn);
-            tr.appendChild(tdA);
+          // 6. PANTAI RECEIVED
+          const tdP = document.createElement("td");
+          const inpP = document.createElement("input");
+          inpP.type = "text";
+          inpP.className = "inline-edit";
+          inpP.placeholder = "Paste text...";
+          inpP.value = row.pantaiReceived || "";
+          inpP.onchange = () => updateRow(row.id, { pantaiReceived: inpP.value });
+          tdP.appendChild(inpP);
+          tr.appendChild(tdP);
 
-            tbody.appendChild(tr);
-          });
+          // 7. DELETE ACTION
+          const tdA = document.createElement("td");
+          tdA.className = "no-print text-center";
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold";
+          delBtn.textContent = "✕";
+          delBtn.onclick = () => deleteRow(row.id);
+          tdA.appendChild(delBtn);
+          tr.appendChild(tdA);
+
+          tbody.appendChild(tr);
         });
       }
 
@@ -890,6 +928,10 @@
           entryState = { branch: "", test: "", status: "", testDate: "" };
           document.getElementById("entryBranchLabel").textContent = "-- Select --";
           document.getElementById("entryTestLabel").textContent = "-- Select --";
+          const stBtn = document.getElementById("entryStatusBtn");
+          stBtn.style.backgroundColor = "#ffffff";
+          stBtn.style.color = "#0f172a";
+          stBtn.style.borderColor = "#cbd5e1";
           document.getElementById("entryStatusLabel").textContent = "-- Select --";
           const dl = document.getElementById("entryTestDateLabel");
           dl.textContent = "dd/mm/yyyy";
@@ -1049,19 +1091,22 @@
       }
 
       function copyWhatsAppReport() {
-        const list = getFilteredRows();
+        const { sorted } = getSortedWithSpans(getFilteredRows());
         let text = `*OVERDUE STD LAB REPORT*\n*${getBannerText()}*\n\n`;
-        const groups = computeGroups(list);
-        if (groups.length === 0) {
+        if (sorted.length === 0) {
           text += "No overdue cases logged.";
         } else {
-          groups.forEach((g, i) => {
-            const first = g.items[0];
-            text += `${i + 1}. *[${first.branch}] ${first.name}* (${first.idNumber || "-"})\n`;
-            g.items.forEach(item => {
-              text += `   • ${item.test} | ${item.status} | Date: ${formatDateDMY(item.testDate) || "-"} | Pantai: ${item.pantaiReceived || "-"}\n`;
-            });
-            text += "\n";
+          let lastKey = "";
+          let count = 0;
+          sorted.forEach(item => {
+            const key = `${item.branch}|${(item.name || "").toUpperCase()}|${(item.idNumber || "").toUpperCase()}`;
+            if (key !== lastKey) {
+              if (lastKey) text += "\n";
+              count++;
+              text += `${count}. *[${item.branch}] ${item.name}* (${item.idNumber || "-"})\n`;
+              lastKey = key;
+            }
+            text += `   • ${item.test} | ${item.status} | Date: ${formatDateDMY(item.testDate) || "-"} | Pantai: ${item.pantaiReceived || "-"}\n`;
           });
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1078,10 +1123,10 @@
       }
 
       function exportCSVReport() {
-        const list = getFilteredRows();
+        const { sorted } = getSortedWithSpans(getFilteredRows());
         const headers = ["BRANCH", "NAME", "ID NUMBER", "TEST", "STATUS", "TEST DATE", "PANTAI RECEIVED"];
         const csvRows = [headers.join(",")];
-        list.forEach(r => {
+        sorted.forEach(r => {
           const vals = [r.branch, r.name, r.idNumber, r.test, r.status, formatDateDMY(r.testDate), r.pantaiReceived]
             .map(v => `"${String(v || "").replace(/"/g, '""')}"`);
           csvRows.push(vals.join(","));
@@ -1096,13 +1141,13 @@
       }
 
       function downloadPNGReport() {
-        const groups = computeGroups(getFilteredRows());
+        const { sorted, branchSpans, patientSpans } = getSortedWithSpans(getFilteredRows());
         const cols = [
           { label: "BRANCH", w: 100 },
           { label: "NAME", w: 230 },
           { label: "ID NUMBER", w: 145 },
           { label: "TEST", w: 185 },
-          { label: "STATUS", w: 165 },
+          { label: "STATUS", w: 175 },
           { label: "TEST DATE", w: 120 },
           { label: "PANTAI RECEIVED", w: 180 }
         ];
@@ -1110,7 +1155,7 @@
         const bannerH = 64;
         const headerH = 40;
         const rowH = 38;
-        const totalRows = Math.max(1, groups.reduce((s, g) => s + g.items.length, 0));
+        const totalRows = Math.max(1, sorted.length);
         const totalH = bannerH + headerH + totalRows * rowH;
 
         const canvas = document.createElement("canvas");
@@ -1143,46 +1188,67 @@
           x += c.w;
         });
 
-        let y = bannerH + headerH;
-        if (groups.length === 0) {
+        const startY = bannerH + headerH;
+        if (sorted.length === 0) {
           ctx.strokeStyle = "#cbd5e1";
-          ctx.strokeRect(0, y, totalW, rowH);
+          ctx.strokeRect(0, startY, totalW, rowH);
           ctx.fillStyle = "#64748b";
           ctx.font = "13px Arial";
-          ctx.fillText("No overdue cases recorded.", totalW / 2, y + rowH / 2);
+          ctx.fillText("No overdue cases recorded.", totalW / 2, startY + rowH / 2);
         } else {
-          groups.forEach(g => {
-            const gH = g.items.length * rowH;
-            const first = g.items[0];
-            ctx.strokeStyle = "#cbd5e1";
-            ctx.fillStyle = "#0f172a";
-            ctx.font = "bold 12px Arial";
+          sorted.forEach((item, idx) => {
+            const ry = startY + idx * rowH;
 
-            ctx.strokeRect(0, y, cols[0].w, gH);
-            ctx.fillText(first.branch || "", cols[0].w / 2, y + gH / 2);
+            // Merged Branch cell
+            if (branchSpans[idx] > 0) {
+              const bH = branchSpans[idx] * rowH;
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, ry, cols[0].w, bH);
+              ctx.strokeStyle = "#cbd5e1";
+              ctx.strokeRect(0, ry, cols[0].w, bH);
+              ctx.fillStyle = "#0f172a";
+              ctx.font = "bold 12px Arial";
+              ctx.textAlign = "center";
+              ctx.fillText(item.branch || "", cols[0].w / 2, ry + bH / 2);
+            }
 
-            ctx.strokeRect(cols[0].w, y, cols[1].w, gH);
-            ctx.textAlign = "left";
-            ctx.fillText(first.name || "", cols[0].w + 10, y + gH / 2);
+            // Merged Patient Name & ID cells
+            if (patientSpans[idx] > 0) {
+              const pH = patientSpans[idx] * rowH;
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(cols[0].w, ry, cols[1].w, pH);
+              ctx.strokeStyle = "#cbd5e1";
+              ctx.strokeRect(cols[0].w, ry, cols[1].w, pH);
+              ctx.fillStyle = "#0f172a";
+              ctx.font = "bold 12px Arial";
+              ctx.textAlign = "left";
+              ctx.fillText(item.name || "", cols[0].w + 10, ry + pH / 2);
 
-            ctx.strokeRect(cols[0].w + cols[1].w, y, cols[2].w, gH);
-            ctx.textAlign = "center";
-            ctx.font = "12px Arial";
-            ctx.fillText(first.idNumber || "", cols[0].w + cols[1].w + cols[2].w / 2, y + gH / 2);
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(cols[0].w + cols[1].w, ry, cols[2].w, pH);
+              ctx.strokeRect(cols[0].w + cols[1].w, ry, cols[2].w, pH);
+              ctx.fillStyle = "#0f172a";
+              ctx.font = "12px Arial";
+              ctx.textAlign = "center";
+              ctx.fillText(item.idNumber || "", cols[0].w + cols[1].w + cols[2].w / 2, ry + pH / 2);
+            }
 
-            g.items.forEach((item, idx) => {
-              const ry = y + idx * rowH;
-              const vals = [item.test || "", item.status || "", formatDateDMY(item.testDate) || "", item.pantaiReceived || ""];
-              let rx = cols[0].w + cols[1].w + cols[2].w;
-              vals.forEach((val, vIdx) => {
-                const cw = cols[3 + vIdx].w;
-                ctx.strokeRect(rx, ry, cw, rowH);
-                ctx.textAlign = vIdx === 3 ? "left" : "center";
-                ctx.fillText(val, vIdx === 3 ? rx + 8 : rx + cw / 2, ry + rowH / 2);
-                rx += cw;
-              });
+            // Remaining row cells with Status color fill
+            const vals = [item.test || "", item.status || "", formatDateDMY(item.testDate) || "", item.pantaiReceived || ""];
+            const st = getStatusStyle(item.status);
+            let rx = cols[0].w + cols[1].w + cols[2].w;
+            vals.forEach((val, vIdx) => {
+              const cw = cols[3 + vIdx].w;
+              ctx.fillStyle = vIdx === 1 ? st.bg : "#ffffff";
+              ctx.fillRect(rx, ry, cw, rowH);
+              ctx.strokeStyle = "#cbd5e1";
+              ctx.strokeRect(rx, ry, cw, rowH);
+              ctx.fillStyle = vIdx === 1 ? st.text : "#0f172a";
+              ctx.font = vIdx === 1 ? "bold 12px Arial" : "12px Arial";
+              ctx.textAlign = vIdx === 3 ? "left" : "center";
+              ctx.fillText(val, vIdx === 3 ? rx + 8 : rx + cw / 2, ry + rowH / 2);
+              rx += cw;
             });
-            y += gH;
           });
         }
 
@@ -1210,7 +1276,6 @@
       document.addEventListener("DOMContentLoaded", () => {
         initFirebase();
 
-        // Report Date & Time Modal
         document.getElementById("reportDateBanner").onclick = openDateModal;
         document.getElementById("btnOpenDateModal").onclick = openDateModal;
         document.getElementById("dateModalClose").onclick = () => closeModal("dateModal");
@@ -1272,7 +1337,6 @@
           document.getElementById("newTestInput").value = "";
         };
 
-        // Entry row controls
         document.getElementById("entryBranchBtn").onclick = () => {
           openPicker("Select Branch", branches, entryState.branch, (val) => {
             entryState.branch = val;
@@ -1288,6 +1352,11 @@
         document.getElementById("entryStatusBtn").onclick = () => {
           openPicker("Select Status", STATUS_OPTIONS, entryState.status, (val) => {
             entryState.status = val;
+            const st = getStatusStyle(val);
+            const btn = document.getElementById("entryStatusBtn");
+            btn.style.backgroundColor = st.bg;
+            btn.style.color = st.text;
+            btn.style.borderColor = st.border;
             document.getElementById("entryStatusLabel").textContent = val;
           });
         };
@@ -1301,7 +1370,6 @@
         };
         document.getElementById("btnAddRow").onclick = addEntryRow;
 
-        // Filters
         document.getElementById("btnFilterBranch").onclick = () => {
           openPicker("Filter Branch", branches, filterBranch, (val) => {
             filterBranch = val;
@@ -1324,7 +1392,6 @@
           renderTable();
         };
 
-        // Save to History & Clear Table
         document.getElementById("btnSaveAndClear").onclick = async () => {
           if (!requireDateAndTime()) return;
           if (rows.length === 0) return showToast("No rows to save.", true);
@@ -1339,7 +1406,6 @@
           }
         };
 
-        // Shift Rollover
         document.getElementById("btnShiftRollover").onclick = async () => {
           if (!confirm("Start a new shift? This archives the current report, clears all rows, and resets Date & Time to blank.")) return;
           if (rows.length > 0) await saveToHistory("Shift Rollover");
@@ -1350,7 +1416,6 @@
           showToast("New shift ready!");
         };
 
-        // All 4 Export Buttons
         document.getElementById("btnCopyWhatsApp").onclick = () => handleExportWithHistory("WhatsApp Copy", copyWhatsAppReport);
         document.getElementById("btnExportCSV").onclick = () => handleExportWithHistory("CSV Export", exportCSVReport);
         document.getElementById("btnDownloadPNG").onclick = () => handleExportWithHistory("PNG Download", downloadPNGReport);
