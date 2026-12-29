@@ -88,7 +88,6 @@
       box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
     }
 
-    /* Custom Zero-Grey Picker Buttons */
     .picker-btn {
       width: 100%;
       display: flex;
@@ -132,13 +131,13 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.85);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 50;
       padding: 16px;
-      backdrop-filter: blur(3px);
+      backdrop-filter: blur(4px);
     }
     .modal-backdrop.open { display: flex; }
 
@@ -194,15 +193,15 @@
         </div>
       </div>
 
-      <!-- Management & Action Buttons (All adding happens up here) -->
+      <!-- Management & Action Buttons -->
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button id="btnManageBranches" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
+        <button id="btnManageBranches" type="button" class="px-3 py-2 rounded-xl bg-black hover:bg-zinc-900 border border-yellow-500/40 text-xs font-semibold text-white inline-flex items-center gap-1.5">
           <span>🏢</span><span>Manage Branches</span>
         </button>
-        <button id="btnManageTests" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
+        <button id="btnManageTests" type="button" class="px-3 py-2 rounded-xl bg-black hover:bg-zinc-900 border border-yellow-500/40 text-xs font-semibold text-white inline-flex items-center gap-1.5">
           <span>🧪</span><span>Manage Tests</span>
         </button>
-        <button id="btnOpenHistory" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
+        <button id="btnOpenHistory" type="button" class="px-3 py-2 rounded-xl bg-black hover:bg-zinc-900 border border-yellow-500/40 text-xs font-semibold text-white inline-flex items-center gap-1.5">
           <span>🕒</span><span>History</span>
           <span id="historyCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-yellow-400 text-black">0</span>
         </button>
@@ -215,15 +214,15 @@
     <!-- Filters & Export Toolbar -->
     <section class="no-print bg-[#18181b] border border-[#27272a] rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnFilterBranch" type="button" class="px-3 py-2 rounded-xl bg-black border border-zinc-700 hover:border-yellow-500 text-xs font-semibold text-zinc-100 inline-flex items-center gap-2">
+        <button id="btnFilterBranch" type="button" class="px-3 py-2 rounded-xl bg-black border border-yellow-500/40 hover:border-yellow-400 text-xs font-semibold text-white inline-flex items-center gap-2">
           <span id="filterBranchLabel">All Branches</span>
           <span class="text-yellow-400 text-[10px]">▼</span>
         </button>
-        <button id="btnFilterStatus" type="button" class="px-3 py-2 rounded-xl bg-black border border-zinc-700 hover:border-yellow-500 text-xs font-semibold text-zinc-100 inline-flex items-center gap-2">
+        <button id="btnFilterStatus" type="button" class="px-3 py-2 rounded-xl bg-black border border-yellow-500/40 hover:border-yellow-400 text-xs font-semibold text-white inline-flex items-center gap-2">
           <span id="filterStatusLabel">All Statuses</span>
           <span class="text-yellow-400 text-[10px]">▼</span>
         </button>
-        <button id="btnResetFilters" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white">
+        <button id="btnResetFilters" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-yellow-400/80 hover:text-yellow-300">
           Reset
         </button>
       </div>
@@ -232,14 +231,17 @@
         <button id="btnCopyWhatsApp" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
           <span>💬</span><span>Copy WhatsApp</span>
         </button>
-        <button id="btnExportCSV" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white text-xs font-bold inline-flex items-center gap-1.5">
+        <button id="btnExportCSV" type="button" class="px-3.5 py-2 rounded-xl bg-black hover:bg-zinc-900 border border-yellow-500/40 text-white text-xs font-bold inline-flex items-center gap-1.5">
           <span>⬇</span><span>Export CSV</span>
         </button>
         <button id="btnDownloadPNG" type="button" class="px-3.5 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold inline-flex items-center gap-1.5 shadow">
           <span>🖼</span><span>Download PNG</span>
         </button>
-        <button id="btnPrintPDF" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-yellow-500/60 text-yellow-300 text-xs font-bold inline-flex items-center gap-1.5">
+        <button id="btnPrintPDF" type="button" class="px-3.5 py-2 rounded-xl bg-black hover:bg-zinc-900 border border-yellow-500/60 text-yellow-300 text-xs font-bold inline-flex items-center gap-1.5">
           <span>🖨</span><span>Print / PDF</span>
+        </button>
+        <button id="btnSaveAndClear" type="button" class="px-3.5 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold inline-flex items-center gap-1.5 shadow">
+          <span>💾</span><span>Save to History &amp; Clear</span>
         </button>
       </div>
     </section>
@@ -262,9 +264,9 @@
               <th style="width: 110px;">BRANCH</th>
               <th style="width: 195px;">NAME</th>
               <th style="width: 140px;">ID NUMBER</th>
-              <th style="width: 175px;">TEST</th>
+              <th style="width: 190px;">TEST</th>
               <th style="width: 155px;">STATUS</th>
-              <th style="width: 125px;">TEST DATE</th>
+              <th style="width: 130px;">TEST DATE</th>
               <th style="width: 165px;">PANTAI RECEIVED</th>
               <th class="no-print" style="width: 70px;">ACTION</th>
             </tr>
@@ -297,7 +299,6 @@
                 </button>
               </td>
               <td>
-                <!-- Custom DD/MM/YYYY date button (prevents mm/dd/yyyy locale override) -->
                 <button id="entryTestDateBtn" type="button" class="picker-btn justify-center">
                   <span id="entryTestDateLabel" class="text-slate-500">dd/mm/yyyy</span>
                   <span class="text-slate-400 text-[11px]">📅</span>
@@ -321,59 +322,56 @@
   <!-- Toast Notification -->
   <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl bg-black border border-yellow-500 text-yellow-300 text-xs font-bold shadow-2xl hidden"></div>
 
-  <!-- ==================== MODALS (BLACK & GOLD) ==================== -->
+  <!-- ==================== MODALS (100% BLACK & GOLD — ZERO GREY) ==================== -->
 
   <!-- 1. Custom Picker Modal -->
   <div id="pickerModal" class="modal-backdrop">
-    <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+    <div class="w-full max-w-sm bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
         <h3 id="pickerModalTitle" class="text-sm font-bold text-yellow-400">Select Option</h3>
-        <button id="pickerModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="pickerModalClose" type="button" class="text-yellow-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
-      <div id="pickerModalList" class="max-h-72 overflow-y-auto p-2 space-y-1 bg-[#111113]"></div>
+      <div id="pickerModalList" class="max-h-72 overflow-y-auto p-2 space-y-1 bg-black"></div>
     </div>
   </div>
 
-  <!-- 2. Custom DD/MM/YYYY Test Date Picker Modal -->
-  <div id="testDateModal" class="modal-backdrop">
-    <div class="w-full max-w-xs bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-yellow-400">Select Test Date (DD/MM/YYYY)</h3>
-        <button id="testDateModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+  <!-- 2. Direct One-Tap Black & Gold Calendar Modal (Zero Grey) -->
+  <div id="directCalendarModal" class="modal-backdrop">
+    <div class="w-full max-w-xs bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
+        <h3 id="calModalTitle" class="text-sm font-bold text-yellow-400">Select Date (DD/MM/YYYY)</h3>
+        <button id="calModalClose" type="button" class="text-yellow-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
-      <div class="p-4 space-y-3">
-        <input id="testDateNativeInput" type="date" class="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-white text-sm focus:border-yellow-400 outline-none" />
-        <div class="flex gap-2">
-          <button id="btnClearTestDate" type="button" class="flex-1 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-semibold text-zinc-300 hover:text-white">Clear</button>
-          <button id="btnSaveTestDate" type="button" class="flex-1 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Apply Date</button>
-        </div>
-      </div>
+      <div id="calModalBody" class="p-4 bg-black"></div>
     </div>
   </div>
 
   <!-- 3. Report Date & Time Modal -->
   <div id="dateModal" class="modal-backdrop">
-    <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+    <div class="w-full max-w-sm bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
         <h3 class="text-sm font-bold text-yellow-400">Set Report Date &amp; Time</h3>
-        <button id="dateModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="dateModalClose" type="button" class="text-yellow-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
-      <div class="p-4 space-y-3">
+      <div class="p-4 space-y-3 bg-black">
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1">Report Date</label>
-          <input id="modalDateInput" type="date" class="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-sm focus:border-yellow-400 outline-none" />
+          <label class="block text-xs font-semibold text-yellow-300 mb-1">Report Date (DD/MM/YYYY)</label>
+          <button id="modalReportDateBtn" type="button" class="w-full px-3 py-2.5 rounded-xl bg-black border border-yellow-500/50 text-white text-sm font-semibold flex items-center justify-between">
+            <span id="modalReportDateLabel">Select Date</span>
+            <span>📅</span>
+          </button>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1">Shift Time</label>
-          <input id="modalTimeInput" type="text" placeholder="e.g. 6AM, 7AM, 8AM" class="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-sm focus:border-yellow-400 outline-none" />
+          <label class="block text-xs font-semibold text-yellow-300 mb-1">Shift Time</label>
+          <input id="modalTimeInput" type="text" placeholder="e.g. 6AM, 7AM, 8AM" class="w-full px-3 py-2 rounded-xl bg-black border border-yellow-500/50 text-white text-sm focus:border-yellow-400 outline-none" />
           <div class="flex gap-2 mt-2">
-            <button type="button" data-time="6AM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">6AM</button>
-            <button type="button" data-time="7AM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">7AM</button>
-            <button type="button" data-time="8AM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">8AM</button>
+            <button type="button" data-time="6AM" class="time-preset flex-1 py-1.5 rounded-lg bg-black hover:bg-yellow-500 hover:text-black border border-yellow-500/50 text-xs font-bold text-yellow-300">6AM</button>
+            <button type="button" data-time="7AM" class="time-preset flex-1 py-1.5 rounded-lg bg-black hover:bg-yellow-500 hover:text-black border border-yellow-500/50 text-xs font-bold text-yellow-300">7AM</button>
+            <button type="button" data-time="8AM" class="time-preset flex-1 py-1.5 rounded-lg bg-black hover:bg-yellow-500 hover:text-black border border-yellow-500/50 text-xs font-bold text-yellow-300">8AM</button>
           </div>
         </div>
         <div class="flex gap-2 pt-2">
-          <button id="btnClearDate" type="button" class="flex-1 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-semibold text-zinc-300 hover:text-white">Clear</button>
+          <button id="btnClearDate" type="button" class="flex-1 py-2 rounded-xl bg-black border border-yellow-500/40 text-xs font-bold text-yellow-300 hover:text-white">Clear</button>
           <button id="btnSaveDate" type="button" class="flex-1 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Save Date &amp; Time</button>
         </div>
       </div>
@@ -382,14 +380,14 @@
 
   <!-- 4. Manage Branches Modal -->
   <div id="branchModal" class="modal-backdrop">
-    <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+    <div class="w-full max-w-sm bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
         <h3 class="text-sm font-bold text-yellow-400">Manage Branches</h3>
-        <button id="branchModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="branchModalClose" type="button" class="text-yellow-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
-      <div class="p-4 space-y-3">
+      <div class="p-4 space-y-3 bg-black">
         <div class="flex gap-2">
-          <input id="newBranchInput" type="text" placeholder="e.g. MK, Puchong..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-xs focus:border-yellow-400 outline-none uppercase" />
+          <input id="newBranchInput" type="text" placeholder="e.g. MK, Puchong..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-yellow-500/50 text-white text-xs focus:border-yellow-400 outline-none uppercase" />
           <button id="btnAddBranchModal" type="button" class="px-4 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Add</button>
         </div>
         <div id="branchListContainer" class="max-h-60 overflow-y-auto space-y-1.5"></div>
@@ -399,14 +397,14 @@
 
   <!-- 5. Manage Test Codes Modal -->
   <div id="testModal" class="modal-backdrop">
-    <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+    <div class="w-full max-w-sm bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
         <h3 class="text-sm font-bold text-yellow-400">Manage Test Codes</h3>
-        <button id="testModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="testModalClose" type="button" class="text-yellow-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
-      <div class="p-4 space-y-3">
+      <div class="p-4 space-y-3 bg-black">
         <div class="flex gap-2">
-          <input id="newTestInput" type="text" placeholder="e.g. ST11 (BLOOD), STIE7..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-xs focus:border-yellow-400 outline-none" />
+          <input id="newTestInput" type="text" placeholder="e.g. ST 11 (BLOOD), HPVD..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-yellow-500/50 text-white text-xs focus:border-yellow-400 outline-none uppercase" />
           <button id="btnAddTestModal" type="button" class="px-4 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Add</button>
         </div>
         <div id="testListContainer" class="max-h-60 overflow-y-auto space-y-1.5"></div>
@@ -416,12 +414,12 @@
 
   <!-- 6. Report History Modal -->
   <div id="historyModal" class="modal-backdrop">
-    <div class="w-full max-w-lg bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+    <div class="w-full max-w-lg bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
         <h3 class="text-sm font-bold text-yellow-400">Saved Report History (Firebase)</h3>
-        <button id="historyModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="historyModalClose" type="button" class="text-yellow-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
-      <div class="p-4 space-y-3">
+      <div class="p-4 space-y-3 bg-black">
         <div id="historyListContainer" class="max-h-80 overflow-y-auto space-y-2"></div>
       </div>
     </div>
@@ -441,7 +439,14 @@
       };
 
       const DEFAULT_BRANCHES = ["SD", "KP", "ST", "JI", "DJ", "PJOT", "SS15", "BPP", "KK", "TPN"];
-      const DEFAULT_TESTS = ["ST11 (Blood)", "ST11 (Urine/Swab)", "STIE7", "STIGU7"];
+      const DEFAULT_TESTS = [
+        "ST 11 (BLOOD)",
+        "ST 11 (URINE OR SWAB)",
+        "STIE7",
+        "STIGU7",
+        "HPVD",
+        "CGPCPLUS"
+      ];
       const STATUS_OPTIONS = ["Courier", "Lab Admission", "Partially Approved"];
 
       let db = null;
@@ -451,6 +456,7 @@
       let historyItems = [];
       let reportDate = "";
       let reportTime = "";
+      let pendingReportDate = "";
 
       let filterBranch = "";
       let filterStatus = "";
@@ -462,7 +468,10 @@
         testDate: ""
       };
 
-      let activeTestDateCallback = null;
+      // Calendar state
+      let calYear = new Date().getFullYear();
+      let calMonth = new Date().getMonth();
+      let activeCalCallback = null;
 
       function showToast(msg, isError = false) {
         const el = document.getElementById("toast");
@@ -572,7 +581,7 @@
       }
 
       async function saveToHistory(actionName) {
-        if (!db) return;
+        if (!db) return false;
         const activeRows = getFilteredRows();
         const uniquePatients = new Set(activeRows.map(r => `${r.branch}|${(r.name || "").trim().toUpperCase()}|${(r.idNumber || "").trim().toUpperCase()}`)).size;
         try {
@@ -596,9 +605,11 @@
             savedAtClient: new Date().toLocaleString("en-GB")
           });
           showToast(`Saved to History (${actionName})`);
+          return true;
         } catch (err) {
           console.error("Save history failed:", err);
-          showToast("Publish std_lab_history rule in Firebase Console.", true);
+          showToast("History rule blocked write. Publish rules in Firebase Console.", true);
+          return false;
         }
       }
 
@@ -635,11 +646,99 @@
         return groups;
       }
 
-      // Open Custom DD/MM/YYYY Test Date Modal
-      function openTestDateModal(currentIso, onSave) {
-        document.getElementById("testDateNativeInput").value = currentIso || "";
-        activeTestDateCallback = onSave;
-        openModal("testDateModal");
+      // Sub-selection for ST 11 (URINE OR SWAB)
+      function selectTestWithSubOption(currentVal, onDone) {
+        openPicker("Select Test Code", tests, currentVal, (val) => {
+          if (val === "ST 11 (URINE OR SWAB)") {
+            setTimeout(() => {
+              openPicker("Select Specimen Type", ["ST 11 (URINE)", "ST 11 (SWAB)"], "", (subVal) => {
+                onDone(subVal);
+              });
+            }, 80);
+          } else {
+            onDone(val);
+          }
+        });
+      }
+
+      // One-Tap Zero-Grey Black & Gold Calendar
+      function openDirectCalendar(currentIso, onPick, title = "Select Date (DD/MM/YYYY)") {
+        document.getElementById("calModalTitle").textContent = title;
+        if (currentIso && /^\d{4}-\d{2}-\d{2}$/.test(currentIso)) {
+          const [y, m] = currentIso.split("-").map(Number);
+          calYear = y;
+          calMonth = m - 1;
+        } else {
+          const now = new Date();
+          calYear = now.getFullYear();
+          calMonth = now.getMonth();
+        }
+        activeCalCallback = onPick;
+        renderDirectCalendar(currentIso);
+        openModal("directCalendarModal");
+      }
+
+      function renderDirectCalendar(selectedIso) {
+        const body = document.getElementById("calModalBody");
+        const monthNames = [
+          "January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December"
+        ];
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+        let html = `
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" id="calPrevBtn" class="w-8 h-8 rounded-lg bg-black border border-yellow-500/50 text-yellow-400 font-bold hover:bg-yellow-500 hover:text-black">‹</button>
+            <div class="text-sm font-bold text-yellow-400">${monthNames[calMonth]} ${calYear}</div>
+            <button type="button" id="calNextBtn" class="w-8 h-8 rounded-lg bg-black border border-yellow-500/50 text-yellow-400 font-bold hover:bg-yellow-500 hover:text-black">›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-yellow-500 mb-1.5">
+            <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+          </div>
+          <div class="grid grid-cols-7 gap-1">
+        `;
+        for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const isSel = iso === selectedIso;
+          html += `
+            <button type="button" data-iso="${iso}"
+              class="cal-day-btn h-9 rounded-lg text-xs font-bold border transition ${
+                isSel
+                  ? "bg-yellow-500 text-black border-yellow-400"
+                  : "bg-black text-white border-yellow-500/20 hover:border-yellow-400 hover:text-yellow-300"
+              }">${d}</button>
+          `;
+        }
+        html += `
+          </div>
+          <div class="flex gap-2 mt-3 pt-2 border-t border-yellow-500/20">
+            <button type="button" id="calClearBtn" class="flex-1 py-2 rounded-xl bg-black border border-yellow-500/40 text-xs font-bold text-yellow-300 hover:text-white">Clear</button>
+            <button type="button" id="calCloseBtn" class="flex-1 py-2 rounded-xl bg-black border border-yellow-500/40 text-xs font-bold text-white hover:border-yellow-400">Close</button>
+          </div>
+        `;
+        body.innerHTML = html;
+
+        document.getElementById("calPrevBtn").onclick = () => {
+          calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+          renderDirectCalendar(selectedIso);
+        };
+        document.getElementById("calNextBtn").onclick = () => {
+          calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+          renderDirectCalendar(selectedIso);
+        };
+        document.querySelectorAll(".cal-day-btn").forEach(btn => {
+          btn.onclick = () => {
+            if (activeCalCallback) activeCalCallback(btn.dataset.iso);
+            closeModal("directCalendarModal");
+          };
+        });
+        document.getElementById("calClearBtn").onclick = () => {
+          if (activeCalCallback) activeCalCallback("");
+          closeModal("directCalendarModal");
+        };
+        document.getElementById("calCloseBtn").onclick = () => closeModal("directCalendarModal");
       }
 
       function renderTable() {
@@ -689,13 +788,13 @@
               tr.appendChild(tdI);
             }
 
-            // Test cell
+            // Test cell with ST 11 (URINE OR SWAB) sub-picker
             const tdT = document.createElement("td");
             const btnT = document.createElement("button");
             btnT.type = "button";
             btnT.className = "picker-btn";
             btnT.innerHTML = `<span>${row.test || "-- Select --"}</span><span class="text-slate-400 text-[10px]">▼</span>`;
-            btnT.onclick = () => openPicker("Select Test Code", tests, row.test, (val) => updateRow(row.id, { test: val }));
+            btnT.onclick = () => selectTestWithSubOption(row.test, (val) => updateRow(row.id, { test: val }));
             tdT.appendChild(btnT);
             tr.appendChild(tdT);
 
@@ -709,13 +808,13 @@
             tdS.appendChild(btnS);
             tr.appendChild(tdS);
 
-            // Test Date cell (always DD/MM/YYYY)
+            // Test Date cell (1-tap Direct Black & Gold Calendar, DD/MM/YYYY)
             const tdD = document.createElement("td");
             const btnD = document.createElement("button");
             btnD.type = "button";
             btnD.className = "picker-btn justify-center";
             btnD.innerHTML = `<span>${row.testDate ? formatDateDMY(row.testDate) : "dd/mm/yyyy"}</span><span class="text-slate-400 text-[11px]">📅</span>`;
-            btnD.onclick = () => openTestDateModal(row.testDate, (iso) => updateRow(row.id, { testDate: iso }));
+            btnD.onclick = () => openDirectCalendar(row.testDate, (iso) => updateRow(row.id, { testDate: iso }), "Select Test Date");
             tdD.appendChild(btnD);
             tr.appendChild(tdD);
 
@@ -815,7 +914,7 @@
           allBtn.type = "button";
           const active = !currentVal;
           allBtn.className = "w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between border " +
-            (active ? "bg-yellow-500 text-black border-yellow-400" : "bg-black text-zinc-200 border-zinc-800 hover:border-yellow-500/60");
+            (active ? "bg-yellow-500 text-black border-yellow-400" : "bg-black text-white border-yellow-500/20 hover:border-yellow-400");
           allBtn.innerHTML = `<span>${includeAllLabel}</span>${active ? "<span>✓</span>" : ""}`;
           allBtn.onclick = () => { onSelect(""); closeModal("pickerModal"); };
           list.appendChild(allBtn);
@@ -826,7 +925,7 @@
           btn.type = "button";
           const active = currentVal === opt;
           btn.className = "w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between border " +
-            (active ? "bg-yellow-500 text-black border-yellow-400" : "bg-black text-zinc-200 border-zinc-800 hover:border-yellow-500/60");
+            (active ? "bg-yellow-500 text-black border-yellow-400" : "bg-black text-white border-yellow-500/20 hover:border-yellow-400");
           btn.innerHTML = `<span>${opt}</span>${active ? "<span>✓</span>" : ""}`;
           btn.onclick = () => { onSelect(opt); closeModal("pickerModal"); };
           list.appendChild(btn);
@@ -839,7 +938,8 @@
       function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
       function openDateModal() {
-        document.getElementById("modalDateInput").value = reportDate || "";
+        pendingReportDate = reportDate || "";
+        document.getElementById("modalReportDateLabel").textContent = pendingReportDate ? formatDateDMY(pendingReportDate) : "Select Date";
         document.getElementById("modalTimeInput").value = reportTime || "";
         openModal("dateModal");
       }
@@ -849,7 +949,7 @@
         container.innerHTML = "";
         branches.forEach((b) => {
           const row = document.createElement("div");
-          row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-black border border-zinc-800";
+          row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-black border border-yellow-500/30";
           row.innerHTML = `<span class="text-xs font-bold text-white">${b}</span>`;
           const del = document.createElement("button");
           del.type = "button";
@@ -870,7 +970,7 @@
         container.innerHTML = "";
         tests.forEach((t) => {
           const row = document.createElement("div");
-          row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-black border border-zinc-800";
+          row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-black border border-yellow-500/30";
           row.innerHTML = `<span class="text-xs font-bold text-white">${t}</span>`;
           const del = document.createElement("button");
           del.type = "button";
@@ -890,24 +990,24 @@
         const container = document.getElementById("historyListContainer");
         container.innerHTML = "";
         if (historyItems.length === 0) {
-          container.innerHTML = `<div class="text-center py-6 text-xs text-zinc-400">No exported reports saved yet.</div>`;
+          container.innerHTML = `<div class="text-center py-6 text-xs text-yellow-400/70">No exported reports saved yet.</div>`;
           return;
         }
         historyItems.forEach((item) => {
           const card = document.createElement("div");
-          card.className = "p-3 rounded-xl bg-black border border-zinc-800 flex flex-wrap items-center justify-between gap-2";
+          card.className = "p-3 rounded-xl bg-black border border-yellow-500/30 flex flex-wrap items-center justify-between gap-2";
           card.innerHTML = `
             <div>
               <div class="text-xs font-bold text-yellow-400">${item.bannerText || "Report Snapshot"}</div>
-              <div class="text-[11px] text-zinc-400">${item.actionName || "Export"} • ${item.rowCount || 0} row(s) / ${item.patientCount || 0} patient(s)</div>
-              <div class="text-[10px] text-zinc-500">${item.savedAtClient || ""}</div>
+              <div class="text-[11px] text-white/80">${item.actionName || "Export"} • ${item.rowCount || 0} row(s) / ${item.patientCount || 0} patient(s)</div>
+              <div class="text-[10px] text-yellow-500/60">${item.savedAtClient || ""}</div>
             </div>
           `;
           const actions = document.createElement("div");
           actions.className = "flex gap-1.5";
           const loadBtn = document.createElement("button");
           loadBtn.type = "button";
-          loadBtn.className = "px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white";
+          loadBtn.className = "px-2.5 py-1 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-xs font-bold text-black";
           loadBtn.textContent = "Load";
           loadBtn.onclick = async () => {
             if (!confirm("Load this snapshot into the active table?")) return;
@@ -928,7 +1028,7 @@
           };
           const delBtn = document.createElement("button");
           delBtn.type = "button";
-          delBtn.className = "px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-900 text-xs font-bold text-red-300";
+          delBtn.className = "px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-900 border border-red-600/50 text-xs font-bold text-red-200";
           delBtn.textContent = "Delete";
           delBtn.onclick = async () => {
             await db.collection("std_lab_history").doc(item.id).delete();
@@ -1001,7 +1101,7 @@
           { label: "BRANCH", w: 100 },
           { label: "NAME", w: 230 },
           { label: "ID NUMBER", w: 145 },
-          { label: "TEST", w: 170 },
+          { label: "TEST", w: 185 },
           { label: "STATUS", w: 165 },
           { label: "TEST DATE", w: 120 },
           { label: "PANTAI RECEIVED", w: 180 }
@@ -1110,43 +1210,38 @@
       document.addEventListener("DOMContentLoaded", () => {
         initFirebase();
 
-        // Report Date Modal
+        // Report Date & Time Modal
         document.getElementById("reportDateBanner").onclick = openDateModal;
         document.getElementById("btnOpenDateModal").onclick = openDateModal;
         document.getElementById("dateModalClose").onclick = () => closeModal("dateModal");
+        document.getElementById("modalReportDateBtn").onclick = () => {
+          openDirectCalendar(pendingReportDate, (iso) => {
+            pendingReportDate = iso;
+            document.getElementById("modalReportDateLabel").textContent = iso ? formatDateDMY(iso) : "Select Date";
+          }, "Select Report Date");
+        };
         document.querySelectorAll(".time-preset").forEach(btn => {
           btn.onclick = () => { document.getElementById("modalTimeInput").value = btn.dataset.time; };
         });
         document.getElementById("btnClearDate").onclick = async () => {
           reportDate = "";
           reportTime = "";
+          pendingReportDate = "";
           await saveSettings({ reportDate: "", reportTime: "" });
           closeModal("dateModal");
           showToast("Date & Time cleared.");
         };
         document.getElementById("btnSaveDate").onclick = async () => {
-          const d = document.getElementById("modalDateInput").value;
           const t = document.getElementById("modalTimeInput").value.trim().toUpperCase();
-          if (!d || !t) return showToast("Please fill both date and time.", true);
-          reportDate = d;
+          if (!pendingReportDate || !t) return showToast("Please fill both date and time.", true);
+          reportDate = pendingReportDate;
           reportTime = t;
-          await saveSettings({ reportDate: d, reportTime: t });
+          await saveSettings({ reportDate, reportTime });
           closeModal("dateModal");
           showToast("Date & Time saved to Firebase!");
         };
 
-        // Custom DD/MM/YYYY Test Date Modal
-        document.getElementById("testDateModalClose").onclick = () => closeModal("testDateModal");
-        document.getElementById("btnClearTestDate").onclick = () => {
-          if (activeTestDateCallback) activeTestDateCallback("");
-          closeModal("testDateModal");
-        };
-        document.getElementById("btnSaveTestDate").onclick = () => {
-          const val = document.getElementById("testDateNativeInput").value;
-          if (activeTestDateCallback) activeTestDateCallback(val);
-          closeModal("testDateModal");
-        };
-
+        document.getElementById("calModalClose").onclick = () => closeModal("directCalendarModal");
         document.getElementById("pickerModalClose").onclick = () => closeModal("pickerModal");
         document.getElementById("btnManageBranches").onclick = () => openModal("branchModal");
         document.getElementById("branchModalClose").onclick = () => closeModal("branchModal");
@@ -1167,7 +1262,7 @@
         };
 
         document.getElementById("btnAddTestModal").onclick = async () => {
-          const val = document.getElementById("newTestInput").value.trim();
+          const val = document.getElementById("newTestInput").value.trim().toUpperCase();
           if (!val) return;
           if (!tests.includes(val)) {
             tests.push(val);
@@ -1185,7 +1280,7 @@
           });
         };
         document.getElementById("entryTestBtn").onclick = () => {
-          openPicker("Select Test Code", tests, entryState.test, (val) => {
+          selectTestWithSubOption(entryState.test, (val) => {
             entryState.test = val;
             document.getElementById("entryTestLabel").textContent = val;
           });
@@ -1197,12 +1292,12 @@
           });
         };
         document.getElementById("entryTestDateBtn").onclick = () => {
-          openTestDateModal(entryState.testDate, (iso) => {
+          openDirectCalendar(entryState.testDate, (iso) => {
             entryState.testDate = iso;
             const dl = document.getElementById("entryTestDateLabel");
             dl.textContent = iso ? formatDateDMY(iso) : "dd/mm/yyyy";
             dl.className = iso ? "text-slate-900 font-medium" : "text-slate-500";
-          });
+          }, "Select Test Date");
         };
         document.getElementById("btnAddRow").onclick = addEntryRow;
 
@@ -1229,6 +1324,21 @@
           renderTable();
         };
 
+        // Save to History & Clear Table
+        document.getElementById("btnSaveAndClear").onclick = async () => {
+          if (!requireDateAndTime()) return;
+          if (rows.length === 0) return showToast("No rows to save.", true);
+          if (!confirm("Save this report to History and clear the table for the next shift?")) return;
+          const ok = await saveToHistory("Saved Shift");
+          if (ok) {
+            await clearAllActiveRows();
+            reportDate = "";
+            reportTime = "";
+            await saveSettings({ reportDate: "", reportTime: "" });
+            showToast("Saved to History & table cleared!");
+          }
+        };
+
         // Shift Rollover
         document.getElementById("btnShiftRollover").onclick = async () => {
           if (!confirm("Start a new shift? This archives the current report, clears all rows, and resets Date & Time to blank.")) return;
@@ -1240,7 +1350,7 @@
           showToast("New shift ready!");
         };
 
-        // Exports
+        // All 4 Export Buttons
         document.getElementById("btnCopyWhatsApp").onclick = () => handleExportWithHistory("WhatsApp Copy", copyWhatsAppReport);
         document.getElementById("btnExportCSV").onclick = () => handleExportWithHistory("CSV Export", exportCSVReport);
         document.getElementById("btnDownloadPNG").onclick = () => handleExportWithHistory("PNG Download", downloadPNGReport);
