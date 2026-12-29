@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Klinik Dr. Prevents — Overdue STD Lab Report</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase v10 Compat SDK (reliable global scope for all buttons & mobile WebViews) -->
+  <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
@@ -14,7 +14,6 @@
       --kdp-card: #18181b;
       --kdp-border: #27272a;
       --kdp-gold: #eab308;
-      --kdp-gold-light: #facc15;
       --tbl-navy: #1e3a5f;
       --tbl-steel: #dbeafe;
       --tbl-border: #cbd5e1;
@@ -28,7 +27,7 @@
       color: #f4f4f5;
     }
 
-    /* Crisp Office Table Only */
+    /* Crisp Office Table */
     .report-table-wrap {
       background: #ffffff;
       border-radius: 14px;
@@ -89,7 +88,7 @@
       box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
     }
 
-    /* Zero-Grey Custom Picker Buttons inside table */
+    /* Custom Zero-Grey Picker Buttons */
     .picker-btn {
       width: 100%;
       display: flex;
@@ -111,7 +110,6 @@
       background: #f0f6ff;
     }
 
-    /* Inline cell edit styling */
     .inline-edit {
       width: 100%;
       border: none;
@@ -127,12 +125,10 @@
       box-shadow: inset 0 0 0 1px var(--tbl-navy);
     }
 
-    /* Custom Scrollbar */
     .scroll-x::-webkit-scrollbar { height: 8px; }
     .scroll-x::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
     .scroll-x::-webkit-scrollbar-thumb { background: #eab308; border-radius: 4px; }
 
-    /* Modal Backdrop */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -146,7 +142,6 @@
     }
     .modal-backdrop.open { display: flex; }
 
-    /* Print / PDF Styles */
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       body { background: #ffffff !important; color: #000000 !important; }
@@ -199,7 +194,7 @@
         </div>
       </div>
 
-      <!-- Management & Action Buttons -->
+      <!-- Management & Action Buttons (All adding happens up here) -->
       <div class="flex flex-wrap items-center gap-2 pt-1">
         <button id="btnManageBranches" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
           <span>🏢</span><span>Manage Branches</span>
@@ -217,7 +212,7 @@
       </div>
     </header>
 
-    <!-- Filters & Export Toolbar (Black & Gold) -->
+    <!-- Filters & Export Toolbar -->
     <section class="no-print bg-[#18181b] border border-[#27272a] rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
         <button id="btnFilterBranch" type="button" class="px-3 py-2 rounded-xl bg-black border border-zinc-700 hover:border-yellow-500 text-xs font-semibold text-zinc-100 inline-flex items-center gap-2">
@@ -251,7 +246,6 @@
 
     <!-- Crisp Navy & Steel Blue Report Table Card -->
     <main class="report-table-wrap">
-      <!-- Navy Banner with Blank Default Date & Time -->
       <div class="report-banner">
         <div id="reportDateBanner" class="text-xl sm:text-2xl font-extrabold tracking-wide cursor-pointer hover:opacity-90">
           Select the date and time
@@ -261,32 +255,28 @@
         </button>
       </div>
 
-      <!-- Horizontal Scrollable Table -->
       <div class="scroll-x overflow-x-auto">
         <table class="std-table" id="stdReportTable">
           <thead>
             <tr>
-              <th style="width: 115px;">BRANCH</th>
-              <th style="width: 190px;">NAME</th>
-              <th style="width: 135px;">ID NUMBER</th>
-              <th style="width: 165px;">TEST</th>
-              <th style="width: 150px;">STATUS</th>
-              <th style="width: 120px;">TEST DATE</th>
-              <th style="width: 160px;">PANTAI RECEIVED</th>
-              <th class="no-print" style="width: 72px;">ACTION</th>
+              <th style="width: 110px;">BRANCH</th>
+              <th style="width: 195px;">NAME</th>
+              <th style="width: 140px;">ID NUMBER</th>
+              <th style="width: 175px;">TEST</th>
+              <th style="width: 155px;">STATUS</th>
+              <th style="width: 125px;">TEST DATE</th>
+              <th style="width: 165px;">PANTAI RECEIVED</th>
+              <th class="no-print" style="width: 70px;">ACTION</th>
             </tr>
           </thead>
           <tbody id="reportTableBody"></tbody>
           <tfoot class="no-print">
             <tr class="entry-row">
               <td>
-                <div class="flex items-center gap-1">
-                  <button id="entryBranchBtn" type="button" class="picker-btn flex-1">
-                    <span id="entryBranchLabel">-- Select --</span>
-                    <span class="text-slate-500 text-[10px]">▼</span>
-                  </button>
-                  <button id="btnQuickAddBranch" type="button" title="Add Branch" class="w-7 h-7 rounded-md bg-[#1e3a5f] hover:bg-[#162d4b] text-white font-bold text-sm flex items-center justify-center shrink-0">+</button>
-                </div>
+                <button id="entryBranchBtn" type="button" class="picker-btn">
+                  <span id="entryBranchLabel">-- Select --</span>
+                  <span class="text-slate-500 text-[10px]">▼</span>
+                </button>
               </td>
               <td>
                 <input id="entryName" type="text" class="cell-input" placeholder="Patient full name..." />
@@ -295,13 +285,10 @@
                 <input id="entryIdNum" type="text" class="cell-input" placeholder="IC / Passport..." />
               </td>
               <td>
-                <div class="flex items-center gap-1">
-                  <button id="entryTestBtn" type="button" class="picker-btn flex-1">
-                    <span id="entryTestLabel">-- Select --</span>
-                    <span class="text-slate-500 text-[10px]">▼</span>
-                  </button>
-                  <button id="btnQuickAddTest" type="button" title="Add Test Code" class="w-7 h-7 rounded-md bg-[#1e3a5f] hover:bg-[#162d4b] text-white font-bold text-sm flex items-center justify-center shrink-0">+</button>
-                </div>
+                <button id="entryTestBtn" type="button" class="picker-btn">
+                  <span id="entryTestLabel">-- Select --</span>
+                  <span class="text-slate-500 text-[10px]">▼</span>
+                </button>
               </td>
               <td>
                 <button id="entryStatusBtn" type="button" class="picker-btn">
@@ -310,7 +297,11 @@
                 </button>
               </td>
               <td>
-                <input id="entryTestDate" type="date" class="cell-input" />
+                <!-- Custom DD/MM/YYYY date button (prevents mm/dd/yyyy locale override) -->
+                <button id="entryTestDateBtn" type="button" class="picker-btn justify-center">
+                  <span id="entryTestDateLabel" class="text-slate-500">dd/mm/yyyy</span>
+                  <span class="text-slate-400 text-[11px]">📅</span>
+                </button>
               </td>
               <td>
                 <input id="entryPantai" type="text" class="cell-input" placeholder="Paste text..." />
@@ -330,9 +321,9 @@
   <!-- Toast Notification -->
   <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl bg-black border border-yellow-500 text-yellow-300 text-xs font-bold shadow-2xl hidden"></div>
 
-  <!-- ==================== MODALS (ZERO GREY — BLACK & GOLD) ==================== -->
+  <!-- ==================== MODALS (BLACK & GOLD) ==================== -->
 
-  <!-- 1. Custom Picker Modal (Replaces ALL native grey dropdowns) -->
+  <!-- 1. Custom Picker Modal -->
   <div id="pickerModal" class="modal-backdrop">
     <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
@@ -343,7 +334,24 @@
     </div>
   </div>
 
-  <!-- 2. Report Date & Time Modal -->
+  <!-- 2. Custom DD/MM/YYYY Test Date Picker Modal -->
+  <div id="testDateModal" class="modal-backdrop">
+    <div class="w-full max-w-xs bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-yellow-400">Select Test Date (DD/MM/YYYY)</h3>
+        <button id="testDateModalClose" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <input id="testDateNativeInput" type="date" class="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-white text-sm focus:border-yellow-400 outline-none" />
+        <div class="flex gap-2">
+          <button id="btnClearTestDate" type="button" class="flex-1 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-semibold text-zinc-300 hover:text-white">Clear</button>
+          <button id="btnSaveTestDate" type="button" class="flex-1 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Apply Date</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Report Date & Time Modal -->
   <div id="dateModal" class="modal-backdrop">
     <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
@@ -357,11 +365,11 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-zinc-300 mb-1">Shift Time</label>
-          <input id="modalTimeInput" type="text" placeholder="e.g. 7AM, 8AM, 7PM" class="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-sm focus:border-yellow-400 outline-none" />
+          <input id="modalTimeInput" type="text" placeholder="e.g. 6AM, 7AM, 8AM" class="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-sm focus:border-yellow-400 outline-none" />
           <div class="flex gap-2 mt-2">
+            <button type="button" data-time="6AM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">6AM</button>
             <button type="button" data-time="7AM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">7AM</button>
             <button type="button" data-time="8AM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">8AM</button>
-            <button type="button" data-time="7PM" class="time-preset flex-1 py-1.5 rounded-lg bg-zinc-900 hover:bg-yellow-500 hover:text-black border border-zinc-700 text-xs font-bold text-zinc-200">7PM</button>
           </div>
         </div>
         <div class="flex gap-2 pt-2">
@@ -372,7 +380,7 @@
     </div>
   </div>
 
-  <!-- 3. Manage Branches Modal -->
+  <!-- 4. Manage Branches Modal -->
   <div id="branchModal" class="modal-backdrop">
     <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
@@ -389,7 +397,7 @@
     </div>
   </div>
 
-  <!-- 4. Manage Test Codes Modal -->
+  <!-- 5. Manage Test Codes Modal -->
   <div id="testModal" class="modal-backdrop">
     <div class="w-full max-w-sm bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
@@ -398,7 +406,7 @@
       </div>
       <div class="p-4 space-y-3">
         <div class="flex gap-2">
-          <input id="newTestInput" type="text" placeholder="e.g. HIV, VDRL, HPV..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-xs focus:border-yellow-400 outline-none uppercase" />
+          <input id="newTestInput" type="text" placeholder="e.g. ST11 (BLOOD), STIE7..." class="flex-1 px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-xs focus:border-yellow-400 outline-none" />
           <button id="btnAddTestModal" type="button" class="px-4 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-bold">Add</button>
         </div>
         <div id="testListContainer" class="max-h-60 overflow-y-auto space-y-1.5"></div>
@@ -406,7 +414,7 @@
     </div>
   </div>
 
-  <!-- 5. Report History Modal -->
+  <!-- 6. Report History Modal -->
   <div id="historyModal" class="modal-backdrop">
     <div class="w-full max-w-lg bg-[#111113] border border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
@@ -422,7 +430,6 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     (function () {
-      // 1. Firebase Configuration (std-lab-report)
       const firebaseConfig = {
         apiKey: "AIzaSyBONnJNgZsgvLLMLJsnmF1T6WvRV0BQNSw",
         authDomain: "std-lab-report.firebaseapp.com",
@@ -434,17 +441,16 @@
       };
 
       const DEFAULT_BRANCHES = ["SD", "KP", "ST", "JI", "DJ", "PJOT", "SS15", "BPP", "KK", "TPN"];
-      const DEFAULT_TESTS = ["STD", "HIV", "VDRL", "HBsAg", "HCV", "CHLAMYDIA", "GONORRHEA", "HSV 1/2", "RPR"];
+      const DEFAULT_TESTS = ["ST11 (Blood)", "ST11 (Urine/Swab)", "STIE7", "STIGU7"];
       const STATUS_OPTIONS = ["Courier", "Lab Admission", "Partially Approved"];
 
-      // State (100% synced from Firebase Firestore — zero localStorage)
       let db = null;
       let branches = [...DEFAULT_BRANCHES];
       let tests = [...DEFAULT_TESTS];
       let rows = [];
       let historyItems = [];
-      let reportDate = ""; // Strictly blank until staff sets it
-      let reportTime = ""; // Strictly blank until staff sets it
+      let reportDate = "";
+      let reportTime = "";
 
       let filterBranch = "";
       let filterStatus = "";
@@ -452,20 +458,21 @@
       let entryState = {
         branch: "",
         test: "",
-        status: ""
+        status: "",
+        testDate: ""
       };
 
-      // Toast helper
+      let activeTestDateCallback = null;
+
       function showToast(msg, isError = false) {
         const el = document.getElementById("toast");
         el.textContent = msg;
         el.className = "no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl border " +
           (isError ? "bg-red-950 border-red-500 text-red-200" : "bg-black border-yellow-500 text-yellow-300");
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
       }
 
-      // Sync badge helper
       function setSyncStatus(mode, text) {
         const pill = document.getElementById("syncStatusPill");
         if (mode === "live") {
@@ -477,13 +484,12 @@
         }
       }
 
-      // Initialize Firebase & Real-Time Listeners
       function initFirebase() {
         try {
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
 
-          // 1. Settings (branches, tests, reportDate, reportTime)
+          // Settings (branches, tests, reportDate, reportTime)
           db.collection("std_lab_settings").doc("config").onSnapshot((doc) => {
             setSyncStatus("live", "Firebase Live Sync");
             if (doc.exists) {
@@ -502,7 +508,7 @@
             setSyncStatus("error", "Sync Error");
           });
 
-          // 2. Active Report Rows
+          // Active Rows
           db.collection("std_lab_reports").orderBy("createdAt", "asc").onSnapshot((snap) => {
             rows = [];
             snap.forEach((doc) => rows.push({ id: doc.id, ...doc.data() }));
@@ -512,7 +518,7 @@
             showToast("Failed to sync report rows.", true);
           });
 
-          // 3. Report History Archive
+          // History Archive
           db.collection("std_lab_history").orderBy("savedAt", "desc").onSnapshot((snap) => {
             historyItems = [];
             snap.forEach((doc) => historyItems.push({ id: doc.id, ...doc.data() }));
@@ -527,7 +533,7 @@
         }
       }
 
-      // Format YYYY-MM-DD to DD/MM/YYYY
+      // Format YYYY-MM-DD -> DD/MM/YYYY
       function formatDateDMY(iso) {
         if (!iso) return "";
         const parts = iso.split("-");
@@ -546,7 +552,6 @@
         banner.classList.toggle("opacity-80", !reportDate || !reportTime);
       }
 
-      // Mandatory Date & Time Gate before exporting
       function requireDateAndTime() {
         if (!reportDate || !reportTime) {
           alert("⚠️ Reminder: Please select the Report Date and Time before exporting.");
@@ -556,7 +561,6 @@
         return true;
       }
 
-      // Save settings helper
       async function saveSettings(partial) {
         if (!db) return showToast("Database not connected.", true);
         try {
@@ -567,7 +571,6 @@
         }
       }
 
-      // Save snapshot to History collection on every export
       async function saveToHistory(actionName) {
         if (!db) return;
         const activeRows = getFilteredRows();
@@ -590,12 +593,12 @@
               pantaiReceived: r.pantaiReceived || ""
             })),
             savedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            savedAtClient: new Date().toLocaleString()
+            savedAtClient: new Date().toLocaleString("en-GB")
           });
           showToast(`Saved to History (${actionName})`);
         } catch (err) {
           console.error("Save history failed:", err);
-          showToast("History rule blocked write. Check Firestore Rules.", true);
+          showToast("Publish std_lab_history rule in Firebase Console.", true);
         }
       }
 
@@ -605,7 +608,6 @@
         exportFn();
       }
 
-      // Filter & Grouping (Silent vertical merge for Branch + Name + ID)
       function getFilteredRows() {
         return rows.filter(r => {
           if (filterBranch && r.branch !== filterBranch) return false;
@@ -633,7 +635,13 @@
         return groups;
       }
 
-      // Render Table
+      // Open Custom DD/MM/YYYY Test Date Modal
+      function openTestDateModal(currentIso, onSave) {
+        document.getElementById("testDateNativeInput").value = currentIso || "";
+        activeTestDateCallback = onSave;
+        openModal("testDateModal");
+      }
+
       function renderTable() {
         const tbody = document.getElementById("reportTableBody");
         tbody.innerHTML = "";
@@ -645,7 +653,6 @@
             const tr = document.createElement("tr");
 
             if (idx === 0) {
-              // Branch cell (merged)
               const tdB = document.createElement("td");
               tdB.rowSpan = span;
               tdB.className = "font-bold text-center";
@@ -659,7 +666,6 @@
               tdB.appendChild(btnB);
               tr.appendChild(tdB);
 
-              // Name cell (merged)
               const tdN = document.createElement("td");
               tdN.rowSpan = span;
               const inpN = document.createElement("input");
@@ -671,7 +677,6 @@
               tdN.appendChild(inpN);
               tr.appendChild(tdN);
 
-              // ID Number cell (merged)
               const tdI = document.createElement("td");
               tdI.rowSpan = span;
               const inpI = document.createElement("input");
@@ -704,17 +709,17 @@
             tdS.appendChild(btnS);
             tr.appendChild(tdS);
 
-            // Test Date cell
+            // Test Date cell (always DD/MM/YYYY)
             const tdD = document.createElement("td");
-            const inpD = document.createElement("input");
-            inpD.type = "date";
-            inpD.className = "inline-edit text-center";
-            inpD.value = row.testDate || "";
-            inpD.onchange = () => updateRow(row.id, { testDate: inpD.value });
-            tdD.appendChild(inpD);
+            const btnD = document.createElement("button");
+            btnD.type = "button";
+            btnD.className = "picker-btn justify-center";
+            btnD.innerHTML = `<span>${row.testDate ? formatDateDMY(row.testDate) : "dd/mm/yyyy"}</span><span class="text-slate-400 text-[11px]">📅</span>`;
+            btnD.onclick = () => openTestDateModal(row.testDate, (iso) => updateRow(row.id, { testDate: iso }));
+            tdD.appendChild(btnD);
             tr.appendChild(tdD);
 
-            // Pantai Received (plain text paste field)
+            // Pantai Received
             const tdP = document.createElement("td");
             const inpP = document.createElement("input");
             inpP.type = "text";
@@ -764,7 +769,6 @@
       async function addEntryRow() {
         const name = document.getElementById("entryName").value.trim().toUpperCase();
         const idNumber = document.getElementById("entryIdNum").value.trim().toUpperCase();
-        const testDate = document.getElementById("entryTestDate").value;
         const pantaiReceived = document.getElementById("entryPantai").value;
 
         if (!entryState.branch) return showToast("Please select a Branch.", true);
@@ -779,19 +783,20 @@
             idNumber,
             test: entryState.test,
             status: entryState.status,
-            testDate,
+            testDate: entryState.testDate || "",
             pantaiReceived,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
 
-          // Reset entry row completely blank
-          entryState = { branch: "", test: "", status: "" };
+          entryState = { branch: "", test: "", status: "", testDate: "" };
           document.getElementById("entryBranchLabel").textContent = "-- Select --";
           document.getElementById("entryTestLabel").textContent = "-- Select --";
           document.getElementById("entryStatusLabel").textContent = "-- Select --";
+          const dl = document.getElementById("entryTestDateLabel");
+          dl.textContent = "dd/mm/yyyy";
+          dl.className = "text-slate-500";
           document.getElementById("entryName").value = "";
           document.getElementById("entryIdNum").value = "";
-          document.getElementById("entryTestDate").value = "";
           document.getElementById("entryPantai").value = "";
           showToast("Row added & synced!");
         } catch (err) {
@@ -800,7 +805,6 @@
         }
       }
 
-      // Custom Zero-Grey Picker Modal
       function openPicker(title, options, currentVal, onSelect, includeAllLabel = null) {
         document.getElementById("pickerModalTitle").textContent = title;
         const list = document.getElementById("pickerModalList");
@@ -840,7 +844,6 @@
         openModal("dateModal");
       }
 
-      // Render Manage Branches List
       function renderBranchManager() {
         const container = document.getElementById("branchListContainer");
         container.innerHTML = "";
@@ -862,7 +865,6 @@
         });
       }
 
-      // Render Manage Tests List
       function renderTestManager() {
         const container = document.getElementById("testListContainer");
         container.innerHTML = "";
@@ -884,7 +886,6 @@
         });
       }
 
-      // Render History Modal List
       function renderHistoryList() {
         const container = document.getElementById("historyListContainer");
         container.innerHTML = "";
@@ -947,8 +948,6 @@
         await batch.commit();
       }
 
-      // ==================== EXPORT FUNCTIONS ====================
-
       function copyWhatsAppReport() {
         const list = getFilteredRows();
         let text = `*OVERDUE STD LAB REPORT*\n*${getBannerText()}*\n\n`;
@@ -1002,7 +1001,7 @@
           { label: "BRANCH", w: 100 },
           { label: "NAME", w: 230 },
           { label: "ID NUMBER", w: 145 },
-          { label: "TEST", w: 150 },
+          { label: "TEST", w: 170 },
           { label: "STATUS", w: 165 },
           { label: "TEST DATE", w: 120 },
           { label: "PANTAI RECEIVED", w: 180 }
@@ -1021,11 +1020,9 @@
         const ctx = canvas.getContext("2d");
         ctx.scale(scale, scale);
 
-        // Background
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, totalW, totalH);
 
-        // Navy Banner
         ctx.fillStyle = "#1e3a5f";
         ctx.fillRect(0, 0, totalW, bannerH);
         ctx.fillStyle = "#ffffff";
@@ -1034,7 +1031,6 @@
         ctx.textBaseline = "middle";
         ctx.fillText(getBannerText(), totalW / 2, bannerH / 2);
 
-        // Steel Blue Header
         let x = 0;
         cols.forEach(c => {
           ctx.fillStyle = "#dbeafe";
@@ -1047,7 +1043,6 @@
           x += c.w;
         });
 
-        // Body rows with silent vertical merge
         let y = bannerH + headerH;
         if (groups.length === 0) {
           ctx.strokeStyle = "#cbd5e1";
@@ -1063,16 +1058,13 @@
             ctx.fillStyle = "#0f172a";
             ctx.font = "bold 12px Arial";
 
-            // Merged Branch
             ctx.strokeRect(0, y, cols[0].w, gH);
             ctx.fillText(first.branch || "", cols[0].w / 2, y + gH / 2);
 
-            // Merged Name
             ctx.strokeRect(cols[0].w, y, cols[1].w, gH);
             ctx.textAlign = "left";
             ctx.fillText(first.name || "", cols[0].w + 10, y + gH / 2);
 
-            // Merged ID
             ctx.strokeRect(cols[0].w + cols[1].w, y, cols[2].w, gH);
             ctx.textAlign = "center";
             ctx.font = "12px Arial";
@@ -1115,11 +1107,10 @@
         }
       }
 
-      // ==================== BIND ALL EVENTS ====================
       document.addEventListener("DOMContentLoaded", () => {
         initFirebase();
 
-        // Date Modal
+        // Report Date Modal
         document.getElementById("reportDateBanner").onclick = openDateModal;
         document.getElementById("btnOpenDateModal").onclick = openDateModal;
         document.getElementById("dateModalClose").onclick = () => closeModal("dateModal");
@@ -1144,10 +1135,19 @@
           showToast("Date & Time saved to Firebase!");
         };
 
-        // Picker close
-        document.getElementById("pickerModalClose").onclick = () => closeModal("pickerModal");
+        // Custom DD/MM/YYYY Test Date Modal
+        document.getElementById("testDateModalClose").onclick = () => closeModal("testDateModal");
+        document.getElementById("btnClearTestDate").onclick = () => {
+          if (activeTestDateCallback) activeTestDateCallback("");
+          closeModal("testDateModal");
+        };
+        document.getElementById("btnSaveTestDate").onclick = () => {
+          const val = document.getElementById("testDateNativeInput").value;
+          if (activeTestDateCallback) activeTestDateCallback(val);
+          closeModal("testDateModal");
+        };
 
-        // Header modals
+        document.getElementById("pickerModalClose").onclick = () => closeModal("pickerModal");
         document.getElementById("btnManageBranches").onclick = () => openModal("branchModal");
         document.getElementById("branchModalClose").onclick = () => closeModal("branchModal");
         document.getElementById("btnManageTests").onclick = () => openModal("testModal");
@@ -1155,11 +1155,6 @@
         document.getElementById("btnOpenHistory").onclick = () => openModal("historyModal");
         document.getElementById("historyModalClose").onclick = () => closeModal("historyModal");
 
-        // Quick + buttons in table
-        document.getElementById("btnQuickAddBranch").onclick = () => openModal("branchModal");
-        document.getElementById("btnQuickAddTest").onclick = () => openModal("testModal");
-
-        // Add Branch
         document.getElementById("btnAddBranchModal").onclick = async () => {
           const val = document.getElementById("newBranchInput").value.trim().toUpperCase();
           if (!val) return;
@@ -1171,9 +1166,8 @@
           document.getElementById("newBranchInput").value = "";
         };
 
-        // Add Test Code
         document.getElementById("btnAddTestModal").onclick = async () => {
-          const val = document.getElementById("newTestInput").value.trim().toUpperCase();
+          const val = document.getElementById("newTestInput").value.trim();
           if (!val) return;
           if (!tests.includes(val)) {
             tests.push(val);
@@ -1183,7 +1177,7 @@
           document.getElementById("newTestInput").value = "";
         };
 
-        // Entry row pickers
+        // Entry row controls
         document.getElementById("entryBranchBtn").onclick = () => {
           openPicker("Select Branch", branches, entryState.branch, (val) => {
             entryState.branch = val;
@@ -1202,9 +1196,17 @@
             document.getElementById("entryStatusLabel").textContent = val;
           });
         };
+        document.getElementById("entryTestDateBtn").onclick = () => {
+          openTestDateModal(entryState.testDate, (iso) => {
+            entryState.testDate = iso;
+            const dl = document.getElementById("entryTestDateLabel");
+            dl.textContent = iso ? formatDateDMY(iso) : "dd/mm/yyyy";
+            dl.className = iso ? "text-slate-900 font-medium" : "text-slate-500";
+          });
+        };
         document.getElementById("btnAddRow").onclick = addEntryRow;
 
-        // Filter pickers
+        // Filters
         document.getElementById("btnFilterBranch").onclick = () => {
           openPicker("Filter Branch", branches, filterBranch, (val) => {
             filterBranch = val;
@@ -1227,9 +1229,9 @@
           renderTable();
         };
 
-        // New Shift Rollover
+        // Shift Rollover
         document.getElementById("btnShiftRollover").onclick = async () => {
-          if (!confirm("Start a new shift? This archives the current report (if any), clears all rows, and resets Date & Time to blank.")) return;
+          if (!confirm("Start a new shift? This archives the current report, clears all rows, and resets Date & Time to blank.")) return;
           if (rows.length > 0) await saveToHistory("Shift Rollover");
           await clearAllActiveRows();
           reportDate = "";
@@ -1238,13 +1240,12 @@
           showToast("New shift ready!");
         };
 
-        // All 4 Export Buttons (Require Date/Time + Auto-Save Directly to History)
+        // Exports
         document.getElementById("btnCopyWhatsApp").onclick = () => handleExportWithHistory("WhatsApp Copy", copyWhatsAppReport);
         document.getElementById("btnExportCSV").onclick = () => handleExportWithHistory("CSV Export", exportCSVReport);
         document.getElementById("btnDownloadPNG").onclick = () => handleExportWithHistory("PNG Download", downloadPNGReport);
         document.getElementById("btnPrintPDF").onclick = () => handleExportWithHistory("Print / PDF", printPDFReport);
 
-        // Close modals on backdrop click
         document.querySelectorAll(".modal-backdrop").forEach(bd => {
           bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
         });
