@@ -327,10 +327,10 @@
                 </button>
               </td>
               <td>
-                <input id="entryName" type="text" class="cell-input" placeholder="Patient full name..." />
+                <input id="entryName" type="text" class="cell-input text-center" placeholder="Patient full name..." />
               </td>
               <td>
-                <input id="entryIdNum" type="text" class="cell-input" placeholder="IC / Passport..." />
+                <input id="entryIdNum" type="text" class="cell-input text-center" placeholder="IC / Passport..." />
               </td>
               <td>
                 <button id="entryTestBtn" type="button" class="picker-btn">
@@ -964,8 +964,9 @@
 
             const tdN = document.createElement("td");
             tdN.rowSpan = pSpan;
+            tdN.className = "text-center";
             const inpN = document.createElement("input");
-            inpN.className = "inline-edit font-semibold uppercase";
+            inpN.className = "inline-edit font-semibold uppercase text-center";
             inpN.value = row.name || "";
             inpN.onchange = async () => {
               for (let k = idx; k < idx + pSpan; k++) {
@@ -977,6 +978,7 @@
 
             const tdI = document.createElement("td");
             tdI.rowSpan = pSpan;
+            tdI.className = "text-center";
             const inpI = document.createElement("input");
             inpI.className = "inline-edit text-center";
             inpI.value = row.idNumber || "";
@@ -1382,8 +1384,8 @@
               ctx.strokeRect(cols[0].w, ry, cols[1].w, pH);
               ctx.fillStyle = "#0f172a";
               ctx.font = "bold 12px Arial";
-              ctx.textAlign = "left";
-              ctx.fillText(item.name || "", cols[0].w + 10, ry + pH / 2);
+              ctx.textAlign = "center";
+              ctx.fillText(item.name || "", cols[0].w + cols[1].w / 2, ry + pH / 2);
 
               ctx.fillStyle = "#ffffff";
               ctx.fillRect(cols[0].w + cols[1].w, ry, cols[2].w, pH);
