@@ -141,10 +141,24 @@
     }
     .modal-backdrop.open { display: flex; }
 
+    /* One-Time Secret Key Lock Screen */
+    #secretGateModal {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #secretGateModal.open { display: flex; }
+
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       body { background: #ffffff !important; color: #000000 !important; }
       .no-print { display: none !important; }
+      #secretGateModal { display: none !important; }
       .report-table-wrap {
         box-shadow: none !important;
         border: 1px solid #94a3b8 !important;
@@ -168,7 +182,39 @@
   </style>
 </head>
 <body class="min-h-screen p-3 sm:p-5">
-  <div class="max-w-7xl mx-auto space-y-4">
+
+  <!-- ==================== ONE-TIME LIFETIME SECRET KEY GATE ==================== -->
+  <div id="secretGateModal" class="no-print">
+    <div class="w-full max-w-sm bg-black border border-yellow-500/70 rounded-2xl p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-yellow-400 to-yellow-600 text-black font-black text-lg flex items-center justify-center shadow">
+        KDP
+      </div>
+      <div>
+        <h2 class="text-lg font-extrabold text-yellow-400">Restricted Access</h2>
+        <p class="text-xs text-white/80 mt-1">
+          Enter the one-time secret key to unlock this portal for lifetime access on this device.
+        </p>
+      </div>
+      <div class="space-y-2.5 text-left">
+        <label class="block text-xs font-bold text-yellow-300">Secret Key</label>
+        <input id="secretKeyInput" type="password" autocomplete="off" placeholder="Enter secret key..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-yellow-500/60 text-white text-sm focus:border-yellow-400 outline-none" />
+        <p id="secretKeyError" class="hidden text-xs font-semibold text-red-400 text-center pt-1">
+          Invalid secret key. Please contact Mr Yuga for the secret key to enter.
+        </p>
+      </div>
+      <button id="btnUnlockPortal" type="button"
+        class="w-full py-2.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-sm font-extrabold shadow">
+        Unlock Portal
+      </button>
+      <p class="text-[11px] text-yellow-500/80 pt-1">
+        Don't have the key? Contact <strong>Mr Yuga</strong> for the secret key to enter.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN PORTAL CONTENT ==================== -->
+  <div id="portalApp" class="max-w-7xl mx-auto space-y-4">
 
     <!-- Black & Gold Header Chrome -->
     <header class="no-print bg-[#18181b] border border-[#27272a] rounded-2xl p-4 shadow-xl space-y-3">
@@ -324,6 +370,27 @@
 
   <!-- ==================== MODALS (100% BLACK & GOLD — ZERO GREY) ==================== -->
 
+  <!-- 0. Custom Black & Gold Alert / Confirm Dialog (replaces ALL native grey alert/confirm) -->
+  <div id="customDialogModal" class="modal-backdrop" style="z-index: 150;">
+    <div class="w-full max-w-sm bg-black border border-yellow-500/70 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
+        <h3 id="customDialogTitle" class="text-sm font-bold text-yellow-400">Notice</h3>
+        <button id="customDialogClose" type="button" class="text-yellow-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-4 bg-black">
+        <p id="customDialogMessage" class="text-xs sm:text-sm text-white leading-relaxed"></p>
+        <div class="flex gap-2 justify-end">
+          <button id="customDialogCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-black border border-yellow-500/40 text-xs font-bold text-yellow-300 hover:text-white">
+            Cancel
+          </button>
+          <button id="customDialogOkBtn" type="button" class="px-5 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black text-xs font-extrabold">
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 1. Custom Picker Modal -->
   <div id="pickerModal" class="modal-backdrop" style="z-index: 60;">
     <div class="w-full max-w-sm bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
@@ -335,7 +402,7 @@
     </div>
   </div>
 
-  <!-- 2. Direct One-Tap Black & Gold Calendar Modal (z-index: 70 so it ALWAYS appears in front) -->
+  <!-- 2. Direct One-Tap Black & Gold Calendar Modal (z-index: 70) -->
   <div id="directCalendarModal" class="modal-backdrop" style="z-index: 70;">
     <div class="w-full max-w-xs bg-black border border-yellow-500/60 rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 bg-[#111113] border-b border-yellow-500/30 flex items-center justify-between">
@@ -428,6 +495,9 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     (function () {
+      const SECRET_KEY = "@$k_YuG@";
+      const UNLOCK_STORAGE_KEY = "kdp_std_secret_unlocked";
+
       const firebaseConfig = {
         apiKey: "AIzaSyBONnJNgZsgvLLMLJsnmF1T6WvRV0BQNSw",
         authDomain: "std-lab-report.firebaseapp.com",
@@ -485,6 +555,95 @@
       let calMonth = new Date().getMonth();
       let activeCalCallback = null;
 
+      // Custom Black & Gold Alert / Confirm Dialog (NO native grey popups!)
+      function showCustomAlert(message, title = "Reminder", onOk = null) {
+        const modal = document.getElementById("customDialogModal");
+        document.getElementById("customDialogTitle").textContent = title;
+        document.getElementById("customDialogMessage").textContent = message;
+        const cancelBtn = document.getElementById("customDialogCancelBtn");
+        const okBtn = document.getElementById("customDialogOkBtn");
+        const closeBtn = document.getElementById("customDialogClose");
+
+        cancelBtn.style.display = "none";
+        okBtn.textContent = "OK";
+
+        const finish = () => {
+          modal.classList.remove("open");
+          if (typeof onOk === "function") onOk();
+        };
+
+        okBtn.onclick = finish;
+        closeBtn.onclick = finish;
+        modal.classList.add("open");
+      }
+
+      function showCustomConfirm(message, title = "Confirm Action", onConfirm = null) {
+        const modal = document.getElementById("customDialogModal");
+        document.getElementById("customDialogTitle").textContent = title;
+        document.getElementById("customDialogMessage").textContent = message;
+        const cancelBtn = document.getElementById("customDialogCancelBtn");
+        const okBtn = document.getElementById("customDialogOkBtn");
+        const closeBtn = document.getElementById("customDialogClose");
+
+        cancelBtn.style.display = "inline-flex";
+        okBtn.textContent = "Confirm";
+
+        const close = () => modal.classList.remove("open");
+        cancelBtn.onclick = close;
+        closeBtn.onclick = close;
+        okBtn.onclick = () => {
+          close();
+          if (typeof onConfirm === "function") onConfirm();
+        };
+        modal.classList.add("open");
+      }
+
+      // Secret Key Gate Check (One-Time Lifetime Unlock per device/browser)
+      function checkSecretGate() {
+        const gate = document.getElementById("secretGateModal");
+        const input = document.getElementById("secretKeyInput");
+        const errEl = document.getElementById("secretKeyError");
+        const btn = document.getElementById("btnUnlockPortal");
+
+        let isUnlocked = false;
+        try {
+          isUnlocked = localStorage.getItem(UNLOCK_STORAGE_KEY) === "true";
+        } catch (e) {
+          isUnlocked = false;
+        }
+
+        if (isUnlocked) {
+          gate.classList.remove("open");
+          initFirebase();
+          return;
+        }
+
+        gate.classList.add("open");
+        const attemptUnlock = () => {
+          const entered = input.value.trim();
+          if (entered === SECRET_KEY) {
+            try {
+              localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
+            } catch (e) {}
+            errEl.classList.add("hidden");
+            gate.classList.remove("open");
+            initFirebase();
+            showToast("Portal unlocked for lifetime!");
+          } else {
+            errEl.textContent = "Invalid secret key. Please contact Mr Yuga for the secret key to enter.";
+            errEl.classList.remove("hidden");
+            input.value = "";
+            input.focus();
+          }
+        };
+
+        btn.onclick = attemptUnlock;
+        input.onkeydown = (e) => {
+          if (e.key === "Enter") attemptUnlock();
+        };
+        setTimeout(() => input.focus(), 100);
+      }
+
       function showToast(msg, isError = false) {
         const el = document.getElementById("toast");
         el.textContent = msg;
@@ -506,6 +665,7 @@
       }
 
       function initFirebase() {
+        if (db) return;
         try {
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
@@ -571,8 +731,11 @@
 
       function requireDateAndTime() {
         if (!reportDate || !reportTime) {
-          alert("⚠️ Reminder: Please select the Report Date and Time before exporting.");
-          openDateModal();
+          showCustomAlert(
+            "Please select the Report Date and Time before exporting.",
+            "⚠️ Reminder",
+            () => openDateModal()
+          );
           return false;
         }
         return true;
@@ -1050,22 +1213,23 @@
           loadBtn.type = "button";
           loadBtn.className = "px-2.5 py-1 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-xs font-bold text-black";
           loadBtn.textContent = "Load";
-          loadBtn.onclick = async () => {
-            if (!confirm("Load this snapshot into the active table?")) return;
-            await clearAllActiveRows();
-            if (Array.isArray(item.rows)) {
-              for (const r of item.rows) {
-                await db.collection("std_lab_reports").add({
-                  ...r,
-                  createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
+          loadBtn.onclick = () => {
+            showCustomConfirm("Load this snapshot into the active table?", "Load Snapshot", async () => {
+              await clearAllActiveRows();
+              if (Array.isArray(item.rows)) {
+                for (const r of item.rows) {
+                  await db.collection("std_lab_reports").add({
+                    ...r,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                  });
+                }
               }
-            }
-            reportDate = item.reportDate || "";
-            reportTime = item.reportTime || "";
-            await saveSettings({ reportDate, reportTime });
-            closeModal("historyModal");
-            showToast("Snapshot loaded!");
+              reportDate = item.reportDate || "";
+              reportTime = item.reportTime || "";
+              await saveSettings({ reportDate, reportTime });
+              closeModal("historyModal");
+              showToast("Snapshot loaded!");
+            });
           };
           const delBtn = document.createElement("button");
           delBtn.type = "button";
@@ -1270,7 +1434,7 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        initFirebase();
+        checkSecretGate();
 
         document.getElementById("reportDateBanner").onclick = openDateModal;
         document.getElementById("btnOpenDateModal").onclick = openDateModal;
@@ -1392,28 +1556,38 @@
           renderTable();
         };
 
-        document.getElementById("btnSaveAndClear").onclick = async () => {
+        document.getElementById("btnSaveAndClear").onclick = () => {
           if (!requireDateAndTime()) return;
           if (rows.length === 0) return showToast("No rows to save.", true);
-          if (!confirm("Save this report to History and clear the table for the next shift?")) return;
-          const ok = await saveToHistory("Saved Shift");
-          if (ok) {
-            await clearAllActiveRows();
-            reportDate = "";
-            reportTime = "";
-            await saveSettings({ reportDate: "", reportTime: "" });
-            showToast("Saved to History & table cleared!");
-          }
+          showCustomConfirm(
+            "Save this report to History and clear the table for the next shift?",
+            "Save & Clear",
+            async () => {
+              const ok = await saveToHistory("Saved Shift");
+              if (ok) {
+                await clearAllActiveRows();
+                reportDate = "";
+                reportTime = "";
+                await saveSettings({ reportDate: "", reportTime: "" });
+                showToast("Saved to History & table cleared!");
+              }
+            }
+          );
         };
 
-        document.getElementById("btnShiftRollover").onclick = async () => {
-          if (!confirm("Start a new shift? This archives the current report, clears all rows, and resets Date & Time to blank.")) return;
-          if (rows.length > 0) await saveToHistory("Shift Rollover");
-          await clearAllActiveRows();
-          reportDate = "";
-          reportTime = "";
-          await saveSettings({ reportDate: "", reportTime: "" });
-          showToast("New shift ready!");
+        document.getElementById("btnShiftRollover").onclick = () => {
+          showCustomConfirm(
+            "Start a new shift? This archives the current report, clears all rows, and resets Date & Time to blank.",
+            "New Shift Rollover",
+            async () => {
+              if (rows.length > 0) await saveToHistory("Shift Rollover");
+              await clearAllActiveRows();
+              reportDate = "";
+              reportTime = "";
+              await saveSettings({ reportDate: "", reportTime: "" });
+              showToast("New shift ready!");
+            }
+          );
         };
 
         document.getElementById("btnCopyWhatsApp").onclick = () => handleExportWithHistory("WhatsApp Copy", copyWhatsAppReport);
